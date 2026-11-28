@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pengenalan aktivitas pengunjung toko ritel dari kamera CCTV monokular top-down menggunakan fusi fitur RGB + pseudo-depth (Depth Anything V2) dan BiGRU.">
+  <title>Pengenalan Aktivitas Pengunjung Toko Ritel · Pseudo-Depth + BiGRU</title>
+
+  <meta property="og:title" content="Pengenalan Aktivitas Pengunjung Toko Ritel">
+  <meta property="og:description" content="Fusi RGB + pseudo-depth (Depth Anything V2) dan BiGRU dari kamera CCTV monokular top-down.">
+  <meta property="og:image" content="assets/komparasi_prediksi_rgb_vs_depth.png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;700&family=Castoro&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+
+  <style>
+    body { font-family: 'Noto Sans', sans-serif; color: #363636; }
+    .publication-title { font-family: 'Google Sans', sans-serif; line-height: 1.2; }
+    .publication-subtitle { font-family: 'Castoro', serif; color: #555; }
+    .publication-authors { font-family: 'Google Sans', sans-serif; }
+    .publication-authors a { color: hsl(204, 86%, 53%) !important; }
+    .publication-authors a:hover { text-decoration: underline; }
+    .publication-venue { color: #555; font-weight: 500; }
+    .link-block a { margin: 4px 2px; }
+    .title.is-3, .title.is-4 { font-family: 'Google Sans', sans-serif; }
+    .section { padding: 2.5rem 1.5rem; }
+    .figure-img { width: 100%; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+    .caption { font-size: .9rem; color: #666; margin-top: .6rem; text-align: center; }
+    .label-tag { font-family: 'Google Sans', sans-serif; font-weight: 500; text-align: center; margin-bottom: .4rem; }
+    .hero.teaser .hero-body { padding-top: 0; padding-bottom: 2rem; }
+    .tldr { font-family: 'Google Sans', sans-serif; font-size: 1.25rem; line-height: 1.55; }
+    .tldr b { color: #1e8449; }
+    .stat-box { border: 1px solid #eee; border-radius: 10px; padding: 1.1rem; text-align: center; height: 100%; }
+    .stat-box .num { font-family: 'Google Sans', sans-serif; font-size: 2rem; font-weight: 700; }
+    .stat-box .lbl { font-size: .85rem; color: #777; }
+    .is-green { color: #1e8449; } .is-red { color: #c0392b; } .is-blue { color: #2e6fd8; }
+    table.result-table { margin: 0 auto; }
+    table.result-table th, table.result-table td { text-align: center !important; vertical-align: middle; }
+    table.result-table tr.best td { background: #eefaf2; font-weight: 600; }
+    pre.bibtex { background: #f5f5f5; border-radius: 8px; font-size: .82rem; white-space: pre-wrap; }
+    footer.footer { padding: 2rem 1.5rem; }
+
+    /* Slider komparasi RGB vs Depth */
+    .compare { position: relative; width: 100%; overflow: hidden; border-radius: 8px;
+               box-shadow: 0 2px 12px rgba(0,0,0,.12); user-select: none; cursor: ew-resize; }
+    .compare img { display: block; width: 100%; pointer-events: none; }
+    .compare .top { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
+    .compare .bar { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #fff;
+                    transform: translateX(-50%); box-shadow: 0 0 6px rgba(0,0,0,.4); }
+    .compare .knob { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; border-radius: 50%;
+                     background: #fff; transform: translate(-50%,-50%); box-shadow: 0 1px 6px rgba(0,0,0,.4);
+                     display: flex; align-items: center; justify-content: center; color: #333; font-size: .9rem; }
+    .compare .tag { position: absolute; top: 12px; padding: 3px 10px; border-radius: 4px; font-size: .8rem;
+                    font-family: 'Google Sans', sans-serif; background: rgba(0,0,0,.6); color: #fff; }
+    .compare .tag.l { left: 12px; } .compare .tag.r { right: 12px; }
+  </style>
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-1 publication-title">Pengenalan Aktivitas Pengunjung Toko Ritel</h1>
+      <h2 class="subtitle is-4 publication-subtitle">
+        Analisis Spasio-Temporal <i>Pseudo-Depth Image</i> dan GRU Berbasis Kamera Monokular
+      </h2>
+
+      <div class="is-size-5 publication-authors">
+        <a href="https://github.com/Farizalulirkhami05" target="_blank">Farizalul Irkhami</a>
+      </div>
+      <div class="is-size-6 publication-authors" style="margin-top:.3rem">
+        D4 Jaringan Telekomunikasi Digital · Jurusan Teknik Elektro · Politeknik Negeri Malang
+      </div>
+      <div class="publication-venue" style="margin-top:.4rem">Skripsi 2026</div>
+
+      <div class="publication-links" style="margin-top:1.2rem">
+        <span class="link-block">
+          <a href="https://github.com/Farizalulirkhami05" target="_blank" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a>
+        </span>
+        <span class="link-block">
+          <a href="https://colab.research.google.com/drive/1BrLsQFV941JPnKKJH99LlCFCM_gic6bC" target="_blank" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-laptop-code"></i></span><span>Colab</span></a>
+        </span>
+        <span class="link-block">
+          <a href="https://retailactivity.site/" target="_blank" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-chart-area"></i></span><span>Dashboard</span></a>
+        </span>
+        <span class="link-block">
+          <a href="https://drive.google.com/drive/folders/1aE8SEWCm2HyLI_Ec1R5i9xyFlowqgwVS?usp=sharing" target="_blank" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-database"></i></span><span>Dataset</span></a>
+        </span>
+        <span class="link-block">
+          <a href="https://drive.google.com/drive/folders/17u47-zNVFLbx_gjFwoAYW7yTcGufK7ni?usp=sharing" target="_blank" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-cube"></i></span><span>Model</span></a>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TEASER (slider) ===================== -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="compare" id="compare">
+        <img src="assets/predict_depth_overlay.png" alt="Depth View: prediksi dengan overlay pseudo-depth">
+        <div class="top"><img src="assets/predict_rgb_overlay.png" alt="RGB View: prediksi pada citra RGB asli"></div>
+        <span class="tag l">RGB View</span><span class="tag r">Depth View</span>
+        <div class="bar"></div>
+        <div class="knob"><i class="fas fa-arrows-left-right"></i></div>
+      </div>
+      <p class="caption">Geser untuk membandingkan <b>RGB View</b> dan <b>Depth View</b> (Camera 01, track ID 27).
+        BiGRU memprediksi <b class="is-green">buying</b> dengan probabilitas 0,67 (putback 0,26, sightseeing 0,08).</p>
+
+      <p class="tldr has-text-centered" style="margin-top:1.5rem">
+        Kamera CCTV monokular tidak punya sensor kedalaman. Kami memperkirakan <b>pseudo-depth</b> dengan
+        Depth Anything V2, menggabungkannya dengan fitur RGB menjadi vektor <b>4096-D</b>, lalu memodelkan
+        50 frame dengan <b>BiGRU</b> untuk mengenali aktivitas pengunjung.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RINGKASAN ===================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Ringkasan</h2>
+        <div class="content has-text-justified">
+          <p>Penelitian ini mengenali aktivitas pengunjung toko ritel dari rekaman kamera monokular yang dipasang
+            dari atas (<i>top-down</i>). Orang dideteksi dengan <b>YOLOv11m</b> dan dilacak dengan <b>SORT + ReID</b>;
+            deteksi yang hilang diisi dengan interpolasi linier. Setiap ROI diproses oleh dua cabang paralel:
+            cabang RGB (<b>ResNet50</b>, 2048-D) dan cabang Depth (<b>Depth Anything V2 Large</b> lalu ResNet50, 2048-D).</p>
+          <p>Kedua fitur digabung menjadi vektor 4096-D per frame dan disusun menjadi matriks urutan 50 × 4096
+            yang diklasifikasikan oleh <b>BiGRU + Attention</b> ke dalam tiga kelas: <code>buying</code>,
+            <code>putback</code>, dan <code>sightseeing</code>. Hasil prediksi dari empat kamera dipetakan ke denah
+            toko dan divisualisasikan sebagai <b>heatmap aktivitas (KDE)</b> pada dashboard web.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns is-centered" style="margin-top:1rem">
+      <div class="column"><div class="stat-box"><div class="num is-green">79,71%</div><div class="lbl">Akurasi uji, fusi RGB + Depth</div></div></div>
+      <div class="column"><div class="stat-box"><div class="num">76,09%</div><div class="lbl">Akurasi uji, RGB saja</div></div></div>
+      <div class="column"><div class="stat-box"><div class="num is-blue">+3,62</div><div class="lbl">Poin persentase dari fusi depth</div></div></div>
+      <div class="column"><div class="stat-box"><div class="num">4</div><div class="lbl">Kamera CCTV dipetakan ke denah</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PIPELINE ===================== -->
+<section class="section" style="background:#fafafa">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Pipeline Sistem</h2>
+    <img class="figure-img" src="assets/pipeline_all.png" alt="Pipeline keseluruhan sistem">
+    <p class="caption">Input (video NVR CCTV) → Process (deteksi, pelacakan, ekstraksi fitur paralel, BiGRU) →
+      Output (heatmap aktivitas pada denah toko).</p>
+
+    <h3 class="title is-4 has-text-centered" style="margin-top:2.5rem">Pembuatan Dataset dan Ekstraksi Fitur</h3>
+    <img class="figure-img" src="assets/pipeline_dataset.png" alt="Pipeline pembuatan dataset">
+    <p class="caption">Video dipotong menjadi klip 2 detik (50 frame). ROI dari tiap frame masuk ke cabang RGB dan
+      cabang Depth, lalu digabung menjadi matriks urutan 50 × 4096.</p>
+  </div>
+</section>
+
+<!-- ===================== PSEUDO-DEPTH ===================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Analisis Pseudo-Depth pada ROI</h2>
+    <img class="figure-img" src="assets/roi_depth_analysis.png" alt="Analisis depth pada ROI">
+    <p class="caption">Video <code>buyingproduct(01)</code>, frame 2, track 1: citra asli, peta kedalaman, depth heatmap,
+      dan distribusi nilai kedalaman. Informasi kedalaman membantu membedakan gerakan tangan ke arah rak.</p>
+
+    <div class="table-container" style="margin-top:2rem">
+      <table class="table is-bordered is-fullwidth">
+        <thead><tr><th>Aspek</th><th>RGB View</th><th>Depth View</th></tr></thead>
+        <tbody>
+          <tr><td><b>Informasi yang menonjol</b></td><td>Warna pakaian, tekstur, produk di rak</td>
+              <td>Bentuk tubuh dan jarak relatif ke kamera: kepala/bahu (dekat) vs lengan yang menjulur ke rak (lebih jauh)</td></tr>
+          <tr><td><b>Kelemahan</b></td><td>Sensitif terhadap pencahayaan dan warna yang mirip latar</td>
+              <td>Detail tekstur dan warna hilang; hanya struktur geometri yang tersisa</td></tr>
+          <tr><td><b>Peran dalam model</b></td><td>ResNet50 → 2048-D</td><td>Depth Anything V2 Large → ResNet50 → 2048-D</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HASIL ===================== -->
+<section class="section" style="background:#fafafa">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Hasil Komparasi Model</h2>
+    <p class="has-text-centered" style="margin-bottom:1.2rem">Arsitektur sama (BiGRU + Attention, LayerNorm internal),
+      dievaluasi pada 138 sampel uji (buying 50, putback 34, sightseeing 54).</p>
+
+    <div class="table-container">
+      <table class="table is-bordered result-table">
+        <thead><tr><th>Skenario</th><th>Fitur</th><th>buying</th><th>putback</th><th>sightseeing</th><th>Akurasi</th><th>Macro-F1</th></tr></thead>
+        <tbody>
+          <tr><td>Pembanding</td><td>RGB, ResNet50 (2048-D)</td><td>0,660</td><td>0,676</td><td>0,907</td><td>0,7609</td><td>0,7445</td></tr>
+          <tr class="best"><td>Diusulkan</td><td>RGB + Depth (4096-D)</td><td>0,680</td><td>0,706</td><td>0,963</td><td>0,7971</td><td>0,7791</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <img class="figure-img" style="margin-top:1rem" src="assets/komparasi_akurasi.png" alt="Grafik komparasi akurasi per kelas">
+    <p class="caption">Semua kelas membaik; peningkatan terbesar pada <code>sightseeing</code>. <code>buying</code> dan
+      <code>putback</code> masih saling tertukar karena gerakan tangannya mirip.</p>
+
+    <div class="columns" style="margin-top:2rem">
+      <div class="column">
+        <p class="label-tag">Fused RGB + Depth (4096-D)</p>
+        <img class="figure-img" src="assets/training_bigru_fused_4096d.png" alt="Pelatihan BiGRU fused 4096-D">
+      </div>
+      <div class="column">
+        <p class="label-tag">RGB saja (2048-D)</p>
+        <img class="figure-img" src="assets/training_bigru_rgb_2048d.png" alt="Pelatihan BiGRU RGB 2048-D">
+      </div>
+    </div>
+    <p class="caption">Kurva loss/akurasi, confusion matrix, akurasi per kelas, dan distribusi confidence.
+      Data uji relatif kecil (138 sampel), dan kedua model menunjukkan <i>gap</i> generalisasi antara latih dan validasi.</p>
+  </div>
+</section>
+
+<!-- ===================== HEATMAP ===================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Heatmap Aktivitas pada Denah Toko</h2>
+    <p class="has-text-centered" style="margin-bottom:1.2rem">Prediksi dari Cam 1–4 dipetakan ke denah (skala 1:100)
+      melalui centroid bounding box, lalu divisualisasikan dengan KDE.</p>
+    <div class="columns">
+      <div class="column">
+        <p class="label-tag is-green">Buying Product</p>
+        <img class="figure-img" src="assets/heatmap_buying.png" alt="Heatmap buying">
+        <p class="caption"><b>19.863</b> titik (30,5%)</p>
+      </div>
+      <div class="column">
+        <p class="label-tag is-red">Put Back</p>
+        <img class="figure-img" src="assets/heatmap_putback.png" alt="Heatmap putback">
+        <p class="caption"><b>7.613</b> titik (11,7%)</p>
+      </div>
+      <div class="column">
+        <p class="label-tag is-blue">Sightseeing</p>
+        <img class="figure-img" src="assets/heatmap_sightseeing.png" alt="Heatmap sightseeing">
+        <p class="caption"><b>37.631</b> titik (57,8%)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DASHBOARD ===================== -->
+<section class="section" style="background:#fafafa">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Dashboard Web</h2>
+    <a href="https://retailactivity.site/" target="_blank">
+      <img class="figure-img" src="assets/dashboard_web.png" alt="Dashboard Retail Activity Analytics">
+    </a>
+    <p class="caption">Filter rentang tanggal dan jam, heatmap per kelas, dan tombol <i>Generate Heatmaps</i>.
+      Berjalan di VPS Ubuntu dengan Gunicorn dan Cloudflare Tunnel:
+      <a href="https://retailactivity.site/" target="_blank">retailactivity.site</a>.</p>
+  </div>
+</section>
+
+<!-- ===================== SITASI ===================== -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">Sitasi</h2>
+    <pre class="bibtex"><code>@thesis{irkhami2026retail,
+  title  = {Pengenalan Aktivitas Pengunjung Toko Ritel: Analisis Spasio-Temporal
+            Pseudo-Depth Image dan GRU Berbasis Kamera Monokular},
+  author = {Irkhami, Farizalul},
+  school = {Politeknik Negeri Malang},
+  type   = {Skripsi},
+  year   = {2026}
+}</code></pre>
+    <p class="is-size-7">Dibangun di atas
+      <a href="https://github.com/DepthAnything/Depth-Anything-V2" target="_blank">Depth Anything V2</a>,
+      <a href="https://github.com/ultralytics/ultralytics" target="_blank">Ultralytics YOLO11</a>,
+      <a href="https://github.com/abewley/sort" target="_blank">SORT</a>, dan
+      <a href="https://github.com/pytorch/vision" target="_blank">ResNet50 (torchvision)</a>.</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container has-text-centered is-size-7">
+    <p>Tata letak halaman terinspirasi dari template <a href="https://github.com/nerfies/nerfies.github.io" target="_blank">Nerfies</a>
+      (CC BY-SA 4.0), seperti yang dipakai halaman proyek Depth Anything V2.</p>
+    <p>© 2026 Farizalul Irkhami · Politeknik Negeri Malang</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    const box = document.getElementById('compare');
+    const top = box.querySelector('.top'), bar = box.querySelector('.bar'), knob = box.querySelector('.knob');
+    let dragging = false;
+    function setPos(clientX) {
+      const r = box.getBoundingClientRect();
+      let p = ((clientX - r.left) / r.width) * 100;
+      p = Math.max(0, Math.min(100, p));
+      top.style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)';
+      bar.style.left = knob.style.left = p + '%';
+    }
+    box.addEventListener('pointerdown', e => { dragging = true; box.setPointerCapture(e.pointerId); setPos(e.clientX); });
+    box.addEventListener('pointermove', e => { if (dragging) setPos(e.clientX); });
+    box.addEventListener('pointerup', () => { dragging = false; });
+    box.addEventListener('pointercancel', () => { dragging = false; });
+  })();
+</script>
+</body>
+</html>
