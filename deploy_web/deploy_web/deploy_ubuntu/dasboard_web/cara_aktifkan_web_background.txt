@@ -1,0 +1,2 @@
+#sudo systemctl start heatmap-ritel //mengaktifkan
+#sudo systemctl stop heatmap-ritel  //menghentikan pagarnya hilangkan

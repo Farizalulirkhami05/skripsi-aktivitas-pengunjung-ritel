@@ -1,0 +1,4 @@
+track_id,window_id,start_frame,end_frame,predicted_activity,confidence,num_frames_track,prob_buyingproduct,prob_putback,prob_sightseeing,video_name,camera
+11,0,0,49,sightseeing,0.6628941297531128,94,0.1486380249261856,0.1884678453207016,0.6628941297531128,Cam 4_Cam1_0910_150623_cam4_downscaled_part35,Cam 4
+11,1,25,74,sightseeing,0.6716662645339966,94,0.14223188161849976,0.18610185384750366,0.6716662645339966,Cam 4_Cam1_0910_150623_cam4_downscaled_part35,Cam 4
+12,0,8,65,sightseeing,0.5023078918457031,63,0.39275017380714417,0.10494185984134674,0.5023078918457031,Cam 4_Cam1_0910_150623_cam4_downscaled_part35,Cam 4

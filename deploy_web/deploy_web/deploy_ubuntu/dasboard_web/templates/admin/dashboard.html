@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin &middot; Retail Activity</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+{% macro result(res, title) %}
+  {% if res %}
+  <div class="alert alert-secondary py-2 small mb-3">
+    <b>{{ title }}</b>: {{ res.ok|length }} baru/berubah &middot; {{ res.same|length }} identik &middot; {{ res.rejected|length }} ditolak
+    {% if res.rejected %}<ul class="mb-0 mt-1">
+      {% for l, e in res.rejected[:30] %}<li><code>{{ l }}</code> &mdash; {{ e }}</li>{% endfor %}
+    </ul>{% endif %}
+  </div>
+  {% endif %}
+{% endmacro %}
+
+<nav class="navbar bg-white border-bottom mb-3"><div class="container">
+  <span class="navbar-brand mb-0 h6">Admin &middot; Retail Activity</span>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="/" target="_blank">Lihat dashboard</a>
+    <form method="post" action="{{ url_for('admin.logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <button class="btn btn-sm btn-outline-danger">Keluar</button>
+    </form>
+  </div>
+</div></nav>
+
+<div class="container pb-5">
+  {% for m in get_flashed_messages() %}<div class="alert alert-info py-2">{{ m }}</div>{% endfor %}
+
+  <div class="card mb-3"><div class="card-body py-2 d-flex justify-content-between flex-wrap gap-2 align-items-center">
+    <div>
+      {% if job.running %}
+        <span class="spinner-border spinner-border-sm me-2"></span><b>{{ job.name }}</b> berjalan&hellip;
+      {% elif job.name %}
+        <b>{{ job.name }}</b> {{ 'OK' if job.ok else 'GAGAL' }} &mdash; {{ job.msg }}
+        <small class="text-muted">({{ job.finished }})</small>
+      {% else %}<span class="text-muted">Belum ada job sejak server start.</span>{% endif %}
+    </div>
+    <form class="d-flex gap-2 align-items-center" method="post" action="{{ url_for('admin.model') }}">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <small class="text-muted">Model aktif:</small>
+      <select name="model" class="form-select form-select-sm w-auto">
+        {% for m in models %}<option {{ 'selected' if m == active }}>{{ m }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-sm btn-primary" {{ 'disabled' if job.running }}>Pakai</button>
+    </form>
+  </div></div>
+  {{ result(job.detail, 'Hasil job terakhir') }}
+
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#drive">Sinkron Drive</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#upload">Upload manual</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#data">Data &amp; log</button></li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="drive">
+      <p class="small text-muted mb-2">Sumber: <code>{{ remote or '(RCLONE_REMOTE belum diatur di .env)' }}</code><br>
+        Struktur di Drive: <code>bbox/*.csv</code> dan <code>predictions/&lt;model&gt;/*.csv</code></p>
+      <form method="post" action="{{ url_for('admin.sync') }}">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <button class="btn btn-primary" {{ 'disabled' if job.running }}>Sync dari Drive ke staging</button>
+      </form>
+    </div>
+
+    <div class="tab-pane fade" id="upload">
+      <form method="post" action="{{ url_for('admin.upload') }}" enctype="multipart/form-data" class="row g-2">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <div class="col-md-3">
+          <label class="form-label small">Jenis data</label>
+          <select name="kind" class="form-select">
+            <option value="bbox">bbox (koordinat YOLO)</option>
+            <option value="predictions">prediksi model</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small">Model (khusus prediksi)</label>
+          <select name="model" class="form-select">
+            <option value="">-</option>{% for m in models %}<option>{{ m }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small">atau model baru</label>
+          <input name="model_new" class="form-control" placeholder="mis. tcn" maxlength="20">
+        </div>
+        <div class="col-md-12">
+          <label class="form-label small">File CSV (banyak) atau satu ZIP &mdash; maks 95 MB</label>
+          <input type="file" name="files" class="form-control" accept=".csv,.zip" multiple>
+        </div>
+        <div class="col-12"><button class="btn btn-primary">Upload ke staging</button></div>
+      </form>
+    </div>
+
+    <div class="tab-pane fade" id="data">
+      <p class="small">bbox: <b>{{ inv.n_bbox }}</b> video</p>
+      <table class="table table-sm bg-white">
+        <thead><tr><th>Model</th><th>Prediksi</th><th>Tanpa bbox</th><th>bbox tanpa prediksi</th></tr></thead>
+        <tbody>
+        {% for name, m in inv.models.items() %}
+          <tr>
+            <td>{{ name }}{% if name == active %} <span class="badge bg-success">aktif</span>{% endif %}</td>
+            <td>{{ m.n }}</td>
+            <td>{{ m.no_bbox|length }}</td>
+            <td>{{ m.no_pred|length }}
+              {% if m.no_pred %}<details><summary class="small">lihat</summary>
+                <div class="small">{% for x in m.no_pred[:40] %}{{ x }}<br>{% endfor %}</div></details>{% endif %}
+            </td>
+          </tr>
+        {% else %}<tr><td colspan="4" class="text-muted">Belum ada folder model di predictions/</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      <h6>Log</h6>
+      <pre class="bg-dark text-light p-2 small" style="max-height:260px;overflow:auto">{{ log|join('\n') }}</pre>
+    </div>
+  </div>
+
+  <div class="card mt-4"><div class="card-body">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+      <h6 class="mb-0">Antrian staging ({{ staging|length }} file)</h6>
+      <div class="d-flex gap-2">
+        <form method="post" action="{{ url_for('admin.check') }}">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="btn btn-sm btn-outline-secondary">Cek saja</button></form>
+        <form method="post" action="{{ url_for('admin.publish') }}"
+              onsubmit="return confirm('Publish semua file valid & bangun ulang heatmap?')">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="btn btn-sm btn-success" {{ 'disabled' if job.running or not staging }}>Publish</button></form>
+      </div>
+    </div>
+    {{ result(last_check, 'Hasil cek') }}
+    {% if staging %}
+    <div style="max-height:260px;overflow:auto"><table class="table table-sm small mb-0">
+      <thead><tr><th>Sumber</th><th>Jenis</th><th>Model</th><th>File</th><th>KB</th></tr></thead>
+      <tbody>{% for s in staging %}
+        <tr><td>{{ s.src }}</td><td>{{ s.kind }}</td><td>{{ s.model }}</td><td>{{ s.name }}</td><td>{{ s.kb }}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% else %}<div class="text-muted small">Staging kosong.</div>{% endif %}
+    {% if nrej %}<div class="small text-danger mt-2">{{ nrej }} file ditolak tersimpan di data_staging/rejected/ (beserta alasan .txt).</div>{% endif %}
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function () {
+    var h = location.hash; if (!h) return;
+    var b = document.querySelector('[data-bs-target="' + h + '"]');
+    if (b) new bootstrap.Tab(b).show();
+  })();
+  {% if job.running %}
+  var t = setInterval(function () {
+    fetch("{{ url_for('admin.status') }}").then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.running) { clearInterval(t); location.reload(); }
+    }).catch(function () {});
+  }, 2500);
+  {% endif %}
+</script>
+</body></html>

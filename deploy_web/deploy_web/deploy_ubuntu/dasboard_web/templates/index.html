@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retail Activity Analytics Dashboard</title>
+<script>
+  // Terapkan tema & status logo tersimpan sebelum render pertama (tanpa kedip)
+  (function () {
+    var m = "glass", l = "off", d = document.documentElement;
+    try {
+      var s = localStorage.getItem("ra-theme"); if (s === "classic" || s === "glass" || s === "dark") m = s;
+    } catch (e) {}
+    d.setAttribute("data-theme", m);
+    d.setAttribute("data-logos", l);
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      d.classList.add("pz-pre");
+      setTimeout(function () { d.classList.remove("pz-pre"); }, 5000);
+    }
+  })();
+</script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+<style>
+  /* Kurva ala iOS: pegas (memantul halus) & kurva "sheet" khas iPhone */
+  :root { --ios: cubic-bezier(.32,.72,0,1); --spring: cubic-bezier(.34,1.3,.5,1); }
+  @supports (transition-timing-function: linear(0, 1)) { :root { --spring: linear(0, 0.019, 0.069, 0.139, 0.222, 0.312, 0.403, 0.491, 0.575, 0.653, 0.722, 0.784, 0.837, 0.882, 0.92, 0.95, 0.975, 0.994, 1.008, 1.018, 1.025, 1.029, 1.031, 1.032, 1.031, 1.029, 1.027, 1.024, 1.021, 1.018, 1.015, 1.013, 1.01, 1.008, 1.006, 1.005, 1.003, 1.002, 1.001, 1.001, 1, 1, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1); } }
+
+  /* ============ Token warna per mode ============ */
+  @property --b1  { syntax: '<color>';  inherits: true; initial-value: #6a11cb; }
+  @property --b2  { syntax: '<color>';  inherits: true; initial-value: #2575fc; }
+  @property --amp { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --gin { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+  :root {
+    transition: --amp .9s ease, --gin .9s ease;
+
+    /* === Mode 1: NORMAL (tema lama) === */
+    --text: #3a3a3a; --muted: #8a8f98; --hint: #6b7280;
+    --card-bg: #ffffff; --card-bd: transparent;
+    --card-sh: 0 4px 6px rgba(0,0,0,.1);
+    --card-sh-hover: 0 10px 15px rgba(0,0,0,.12);
+    --card-blur: 0px;
+    --lift: -5px; --tiltk: 0;
+    --glare: 0;
+    --hfx: 0;
+    --orb-o: 0;
+    --amp: 0px;                        /* amplitudo gelombang judul */
+    --tiltT: 0;                        /* kemiringan 3D judul */
+    --gin: 0;                          /* intensitas kaca pada input */
+    --ttl-3d: none; --sub-3d: none;
+    --hmap-bg: #eef0f3;
+    --overlay: rgba(255,255,255,.88);
+    --in-bg: #ffffff; --in-bd: #ced4da; --in-r: .375rem; --in-sh: none; --in-blur: 0px;
+    --igt-bg: #e9ecef; --igt-tx: #212529; --in-tx: #212529; --in-sep: #ced4da;
+    --info-bg: #eef2ff; --info-bd: #c7d2fe; --info-tx: #3730a3;
+    --warn-bg: #fef3c7; --warn-bd: #fde68a; --warn-tx: #92400e;
+    --b1: #6a11cb; --b2: #2575fc; --btn-r: .5rem; --btn-bd: transparent; --btn-sh: none;
+    --btn-sh-hover: 0 6px 18px rgba(37,117,252,.35);
+    --out-tx: #6c757d; --out-bd: #6c757d; --out-hover-bg: #6c757d; --out-hover-tx: #fff;
+    --hdr-r: 20px;
+    /* kontrol mode & dock logo */
+    --sw-bg: rgba(255,255,255,.88); --sw-bd: rgba(0,0,0,.08); --sw-tx: #4b5563;
+    --sw-sh: 0 4px 14px rgba(0,0,0,.15);
+    --sw-ind: linear-gradient(135deg, #6a11cb, #2575fc); --sw-act: #fff;
+    --logo-sh: 0 3px 8px rgba(15,23,42,.14), inset 0 1px 0 #fff;
+    --logo-sh-hover: 0 14px 22px -6px rgba(37,99,235,.38), inset 0 1px 0 #fff;
+    color-scheme: light;
+  }
+  html[data-theme="glass"] {
+    /* === Mode 2: LIGHT (glass biru) === */
+    --text: #1e293b; --muted: #64748b; --hint: #64748b;
+    --card-bg: rgba(255,255,255,.62); --card-bd: rgba(255,255,255,.9);
+    --card-sh: 0 10px 30px rgba(30,64,175,.12), inset 0 1px 0 rgba(255,255,255,.95);
+    --card-sh-hover: 0 28px 48px -10px rgba(30,64,175,.28), inset 0 1px 0 #fff;
+    --card-blur: 18px;
+    --lift: -12px; --tiltk: 1;
+    --glare: 1; --hfx: 1; --orb-o: .75;
+    --amp: 7px; --tiltT: 1; --gin: 1;
+    --ttl-3d: 0 1px 0 #1b3a9c, 0 2px 0 #19358f, 0 3px 0 #173083, 0 4px 0 #142b77, 0 5px 0 #12276b, 0 16px 22px rgba(4,12,60,.42);
+    --sub-3d: 0 1px 0 rgba(15,42,107,.7), 0 2px 0 rgba(15,42,107,.5), 0 8px 14px rgba(4,12,60,.3);
+    --hmap-bg: #eef2f9;
+    --overlay: rgba(255,255,255,.8);
+    --in-bg: rgba(255,255,255,.5); --in-bd: rgba(255,255,255,.9); --in-r: 999px;
+    --in-sh: 0 10px 26px rgba(37,99,235,.16), 0 2px 6px rgba(37,99,235,.08); --in-blur: 22px;
+    --igt-bg: transparent; --igt-tx: #1e3a8a; --in-tx: #1e293b; --in-sep: rgba(30,64,175,.1);
+    --info-bg: rgba(238,242,255,.8); --info-bd: #c7d2fe; --info-tx: #3730a3;
+    --warn-bg: rgba(254,243,199,.85); --warn-bd: #fde68a; --warn-tx: #92400e;
+    --b1: #1d4ed8; --b2: #38bdf8; --btn-r: 16px; --btn-bd: rgba(255,255,255,.55);
+    --btn-sh: 0 8px 22px rgba(37,99,235,.35), inset 0 1px 0 rgba(255,255,255,.55);
+    --btn-sh-hover: 0 12px 28px rgba(37,99,235,.42), inset 0 1px 0 rgba(255,255,255,.6);
+    --out-tx: #1e3a8a; --out-bd: rgba(30,64,175,.3); --out-hover-bg: rgba(30,64,175,.9); --out-hover-tx: #fff;
+    --hdr-r: 28px;
+    --sw-bg: rgba(255,255,255,.62); --sw-bd: rgba(255,255,255,.9); --sw-tx: #1e3a8a;
+    --sw-sh: 0 8px 24px rgba(30,64,175,.2), inset 0 1px 0 rgba(255,255,255,.9);
+    --sw-ind: linear-gradient(135deg, #1d4ed8, #38bdf8); --sw-act: #fff;
+    --logo-sh: 0 4px 10px rgba(30,64,175,.16), inset 0 1px 0 #fff;
+    --logo-sh-hover: 0 16px 24px -6px rgba(30,64,175,.42), inset 0 1px 0 #fff;
+  }
+  html[data-theme="dark"] {
+    /* === Mode 3: DARK === */
+    --text: #e2e8f0; --muted: #94a3b8; --hint: #94a3b8;
+    --card-bg: rgba(17,24,39,.62); --card-bd: rgba(255,255,255,.09);
+    --card-sh: 0 12px 34px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07);
+    --card-sh-hover: 0 30px 54px -10px rgba(0,0,0,.65), 0 0 0 1px rgba(96,165,250,.25), inset 0 1px 0 rgba(255,255,255,.12);
+    --card-blur: 18px;
+    --lift: -12px; --tiltk: 1;
+    --glare: 1; --hfx: 1; --orb-o: .45;
+    --amp: 7px; --tiltT: 1; --gin: .3;
+    --ttl-3d: 0 1px 0 #1a2a63, 0 2px 0 #162455, 0 3px 0 #121e48, 0 4px 0 #0e183a, 0 5px 0 #0a122c, 0 18px 26px rgba(0,0,0,.65);
+    --sub-3d: 0 1px 0 rgba(8,14,40,.9), 0 2px 0 rgba(8,14,40,.7), 0 8px 14px rgba(0,0,0,.5);
+    --hmap-bg: #0b1222;
+    --overlay: rgba(11,18,34,.78);
+    --in-bg: rgba(17,24,39,.55); --in-bd: rgba(255,255,255,.12); --in-r: 999px;
+    --in-sh: 0 10px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06); --in-blur: 22px;
+    --igt-bg: transparent; --igt-tx: #93c5fd; --in-tx: #e2e8f0; --in-sep: rgba(255,255,255,.08);
+    --info-bg: rgba(30,41,89,.55); --info-bd: rgba(129,140,248,.4); --info-tx: #c7d2fe;
+    --warn-bg: rgba(120,70,10,.4); --warn-bd: rgba(251,191,36,.35); --warn-tx: #fde68a;
+    --b1: #4f46e5; --b2: #2563eb; --btn-r: 16px; --btn-bd: rgba(255,255,255,.14);
+    --btn-sh: 0 8px 22px rgba(37,99,235,.35), inset 0 1px 0 rgba(255,255,255,.2);
+    --btn-sh-hover: 0 12px 30px rgba(79,70,229,.5), inset 0 1px 0 rgba(255,255,255,.25);
+    --out-tx: #cbd5e1; --out-bd: rgba(255,255,255,.2); --out-hover-bg: rgba(255,255,255,.12); --out-hover-tx: #fff;
+    --hdr-r: 28px;
+    --sw-bg: rgba(15,23,42,.6); --sw-bd: rgba(255,255,255,.12); --sw-tx: #94a3b8;
+    --sw-sh: 0 8px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
+    --sw-ind: linear-gradient(135deg, #4f46e5, #2563eb); --sw-act: #fff;
+    --logo-sh: 0 4px 12px rgba(0,0,0,.5), inset 0 1px 0 #fff;
+    --logo-sh-hover: 0 16px 26px -6px rgba(0,0,0,.7), 0 0 0 1px rgba(96,165,250,.35), inset 0 1px 0 #fff;
+    color-scheme: dark;
+  }
+
+  html { background: #f8f9fa; }
+  html[data-theme="dark"] { background: #070b17; }
+  body {
+    background: transparent; color: var(--text); padding-bottom: 50px;
+    font-family: -apple-system, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  /* ============ Latar halaman (crossfade antar mode) ============ */
+  .bgl { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+  .bg-classic { background: #f8f9fa; }
+  .bg-glass {
+    background:
+      radial-gradient(circle at 10% 15%, rgba(125,211,252,.38) 0, transparent 40%),
+      radial-gradient(circle at 90% 55%, rgba(165,180,252,.36) 0, transparent 42%),
+      radial-gradient(circle at 30% 95%, rgba(103,232,249,.3) 0, transparent 40%),
+      #eef3fb;
+  }
+  .bg-dark {
+    background:
+      radial-gradient(circle at 12% 10%, rgba(59,130,246,.2) 0, transparent 42%),
+      radial-gradient(circle at 88% 50%, rgba(99,102,241,.18) 0, transparent 44%),
+      radial-gradient(circle at 30% 100%, rgba(14,165,233,.12) 0, transparent 42%),
+      #070b17;
+  }
+  html[data-theme="classic"] .bg-classic,
+  html[data-theme="glass"] .bg-glass,
+  html[data-theme="dark"] .bg-dark { opacity: 1; }
+
+  /* ============ Header ============ */
+  .header {
+    position: relative; overflow: hidden; isolation: isolate;
+    color: white; padding: 2.4rem 0 1.8rem; margin-bottom: 2rem;
+    border-radius: 0 0 var(--hdr-r) var(--hdr-r);
+    box-shadow: 0 12px 32px rgba(29,78,216,.22), inset 0 -1px 0 rgba(255,255,255,.3);
+    transition: border-radius .6s ease, box-shadow .6s ease;
+  }
+  html[data-theme="dark"] .header { box-shadow: 0 14px 36px rgba(0,0,0,.5), inset 0 -1px 0 rgba(255,255,255,.1); }
+  html[data-theme="classic"] .header { box-shadow: none; }
+  .hl { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .8s ease; }
+  .hl-classic { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); }
+  .hl-glass {
+    background: linear-gradient(115deg, #0b2266 0%, #1d4ed8 22%, #38bdf8 48%, #4f7cff 68%, #1d4ed8 84%, #0b2266 100%);
+    background-size: 320% 100%; animation: hueShift 7s ease-in-out infinite alternate;
+  }
+  .hl-dark {
+    background: linear-gradient(115deg, #050816 0%, #0f1b45 25%, #1e3a8a 50%, #312e81 70%, #0f1b45 86%, #050816 100%);
+    background-size: 320% 100%; animation: hueShift 8s ease-in-out infinite alternate;
+  }
+  @keyframes hueShift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+  html[data-theme="classic"] .hl-classic,
+  html[data-theme="glass"] .hl-glass,
+  html[data-theme="dark"] .hl-dark { opacity: 1; }
+
+  .header::after { /* kilau tepi atas */
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,0) 45%);
+    opacity: var(--hfx); transition: opacity .6s ease;
+  }
+  html[data-theme="dark"] .header::after { background: linear-gradient(180deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,0) 45%); }
+
+  .orb { position: absolute; border-radius: 50%; filter: blur(34px); z-index: 0; opacity: var(--orb-o);
+    transition: opacity .8s ease; will-change: transform; }
+  .orb i { display: block; width: 100%; height: 100%; border-radius: 50%; animation: floaty 7s ease-in-out infinite; }
+  .orb.o1 { width: 260px; height: 260px; left: -60px; top: -90px; }
+  .orb.o1 i { background: #7dd3fc; }
+  .orb.o2 { width: 300px; height: 300px; right: -80px; bottom: -140px; }
+  .orb.o2 i { background: #818cf8; animation-duration: 8.5s; animation-direction: reverse; }
+  .orb.o3 { width: 180px; height: 180px; left: 45%; top: -70px; }
+  .orb.o3 i { background: #22d3ee; animation-duration: 9.5s; }
+  @keyframes floaty { 0%,100% { transform: translate3d(-10px,-8px,0); } 50% { transform: translate3d(46px,34px,0); } }
+
+  /* kilau kaca lembut mengikuti kursor di header */
+  .hglare {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+    background:
+      radial-gradient(circle 280px at var(--hx, 50%) var(--hy, 50%), rgba(255,255,255,.3) 0%, rgba(255,255,255,.07) 55%, rgba(255,255,255,0) 100%);
+  }
+  html[data-theme="dark"] .hglare {
+    background: radial-gradient(circle 280px at var(--hx, 50%) var(--hy, 50%), rgba(147,197,253,.2) 0%, rgba(147,197,253,.05) 55%, rgba(147,197,253,0) 100%);
+  }
+  .header:hover .hglare { opacity: var(--hfx); }
+
+  .header .container { position: relative; z-index: 2; will-change: transform, opacity; }
+
+  /* judul: outline putih -> terisi putih seperti air mengalir saat di-hover */
+  .ttl-3d { display: block; }
+  .ttl-3d h1 { letter-spacing: .01em; }
+  .ttl-3d .lead { text-shadow: var(--sub-3d); transition: text-shadow .8s ease; }
+  .fx { position: relative; display: inline-block; cursor: default; }
+  .fx-line { color: transparent; -webkit-text-stroke: 1.2px #fff; }
+  .fx-fill {
+    position: absolute; inset: 0; color: #fff; -webkit-text-stroke: 1.2px #fff;
+    text-shadow: 0 8px 22px rgba(4,12,60,.35); pointer-events: none;
+  }
+
+  .header .badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .header .badge-pill {
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3);
+    padding: 6px 16px; border-radius: 999px; font-size: .75rem; font-family: monospace; letter-spacing: .04em;
+    transition: background .5s ease, border-color .5s ease, box-shadow .5s ease;
+  }
+  html[data-theme="glass"] .header .badge-pill, html[data-theme="dark"] .header .badge-pill {
+    background: linear-gradient(135deg, rgba(255,255,255,.3), rgba(255,255,255,.08));
+    border-color: rgba(255,255,255,.5);
+    backdrop-filter: blur(14px) saturate(180%); -webkit-backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: 0 6px 16px rgba(15,42,107,.25), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 4px rgba(255,255,255,.12);
+  }
+  html[data-theme="dark"] .header .badge-pill { background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border-color: rgba(255,255,255,.2); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; display: inline-block; margin-right: 6px; }
+  .dot.busy { background: #FBBF24; animation: blink .8s steps(2) infinite; }
+  .dot.bad { background: #F87171; animation: none; }
+  @keyframes blink { 50% { opacity: .3; } }
+
+  /* ============ Toggle mode ============ */
+  .mode-switch {
+    --bw: 84px; --i: 1;
+    position: fixed; top: 14px; right: 16px; z-index: 1050;
+    display: grid; grid-auto-flow: column; grid-auto-columns: var(--bw);
+    padding: 4px; border-radius: 999px; user-select: none;
+    background: var(--sw-bg); border: 1px solid var(--sw-bd); box-shadow: var(--sw-sh);
+    backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);
+    transition: background .5s ease, border-color .5s ease, box-shadow .5s ease;
+  }
+  .mode-switch .ms-ind {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: var(--bw); border-radius: 999px;
+    background: var(--sw-ind); box-shadow: 0 4px 12px rgba(37,99,235,.35);
+    transform: translate3d(calc(var(--i) * var(--bw)), 0, 0);
+    transition: transform .7s var(--spring), background .5s ease;
+  }
+  .mode-switch button {
+    position: relative; z-index: 1; border: 0; background: transparent; color: var(--sw-tx);
+    height: 30px; border-radius: 999px; font-size: .76rem; font-weight: 600; letter-spacing: .01em;
+    display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+    transition: color .4s ease;
+  }
+  .mode-switch button i { font-size: .9rem; transition: transform .5s cubic-bezier(.34,1.5,.5,1); }
+  .mode-switch button.active { color: var(--sw-act); }
+  .mode-switch button.active i { transform: rotate(-12deg) scale(1.1); }
+  .mode-switch button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 1px; }
+
+  /* ============ Dock logo (Polban | Polinema): tertutup, pita menggulung ============ */
+  .logo-dock {
+    position: fixed; top: 62px; right: 16px; z-index: 1049;
+    display: flex; align-items: center; padding: 4px; border-radius: 999px;
+    background: var(--sw-bg); border: 1px solid var(--sw-bd); box-shadow: var(--sw-sh);
+    backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);
+    transition: background .5s ease, border-color .5s ease, box-shadow .5s ease;
+  }
+  .ld-ribbon {
+    position: relative; display: grid; grid-template-columns: 1fr;
+    transition: grid-template-columns .8s var(--ios);
+  }
+  html[data-logos="off"] .ld-ribbon { grid-template-columns: 0fr; }
+  .ld-clip { min-width: 0; display: flex; justify-content: flex-end; overflow-x: clip; overflow-y: visible; }
+  .ld-body { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 4px; }
+
+  /* gulungan di ujung pita: tampil hanya saat membuka/menutup */
+  .ld-roll {
+    position: absolute; left: -5px; top: 2px; bottom: 2px; width: 10px; border-radius: 6px; z-index: 2;
+    pointer-events: none; opacity: 0; transition: opacity .25s ease;
+    background: linear-gradient(90deg, rgba(0,0,0,.28) 0%, rgba(255,255,255,.95) 34%, rgba(0,0,0,.12) 68%, rgba(0,0,0,.3) 100%);
+    box-shadow: -3px 0 10px rgba(15,23,42,.25);
+  }
+  .ld-ribbon.anim .ld-roll { opacity: 1; }
+
+  .ld-item {
+    position: relative; display: block;
+    transition: opacity .5s ease, transform .9s var(--spring);
+    transition-delay: calc(.3s + (1 - var(--k)) * .1s);
+  }
+  html[data-logos="off"] .ld-item {
+    opacity: 0; transform: translate3d(26px, 0, 0) scale(.6) rotate(8deg); pointer-events: none;
+    transition-delay: calc(var(--k) * .05s);
+  }
+  .ld-sep { width: 1px; height: 20px; opacity: .35; background: linear-gradient(180deg, transparent, var(--sw-tx), transparent);
+    transition: opacity .4s ease; }
+  html[data-logos="off"] .ld-sep { opacity: 0; }
+
+  .ld-logo {
+    position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: #fff; border: 1px solid rgba(15,23,42,.08); overflow: hidden; cursor: default; outline: none;
+    box-shadow: var(--logo-sh);
+    transform: perspective(520px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg) scale(1);
+    transition: transform .7s var(--spring), box-shadow .6s ease;
+    will-change: transform;
+  }
+  .ld-logo svg { width: 25px; height: 25px; display: block; }
+  .ld-logo:hover, .ld-logo:focus-visible {
+    transform: perspective(520px) translate3d(0,-5px,0)
+               rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)) scale(1.1);
+    box-shadow: var(--logo-sh-hover);
+  }
+  /* logo Polinema asli (PNG), tidak dipotong / tidak diubah */
+  .ld-logo.raw, .ld-logo.raw:hover, .ld-logo.raw:focus-visible {
+    background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
+  }
+  .ld-logo.raw img { width: 36px; height: 36px; display: block; object-fit: contain;
+    filter: drop-shadow(0 3px 5px rgba(15,23,42,.32)); user-select: none; -webkit-user-drag: none; }
+  .ld-logo.raw .glare { display: none; }
+  .ld-logo .glare {
+    position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .45s ease;
+    background:
+      radial-gradient(circle 34px at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 70%),
+      linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.65) 49%, rgba(255,255,255,0) 60%);
+    background-size: 100% 100%, 260% 100%; background-position: 0 0, var(--sx, 50%) 0; background-repeat: no-repeat;
+  }
+  .ld-logo:hover .glare, .ld-logo:focus-visible .glare { opacity: .8; }
+  .ld-cap {
+    position: absolute; top: calc(100% + 12px); left: 50%; z-index: 3; pointer-events: none;
+    padding: 3px 10px; border-radius: 999px; font-size: .68rem; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+    color: var(--sw-tx); background: var(--sw-bg); border: 1px solid var(--sw-bd); box-shadow: var(--sw-sh);
+    backdrop-filter: blur(14px) saturate(180%); -webkit-backdrop-filter: blur(14px) saturate(180%);
+    opacity: 0; transform: translate3d(-50%, -6px, 0);
+    transition: opacity .35s ease, transform .6s var(--spring);
+  }
+  .ld-item:hover .ld-cap, .ld-item:focus-within .ld-cap { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+  /* tab segitiga kecil (penarik pita) */
+  .ld-tab {
+    position: relative; width: 30px; height: 30px; flex: 0 0 30px; border: 0; border-radius: 50%;
+    background: transparent; display: grid; place-items: center; cursor: pointer;
+    transition: background .35s ease;
+  }
+  .ld-tab:hover { background: rgba(127,127,127,.16); }
+  .ld-tab:focus-visible { outline: 2px solid #60a5fa; outline-offset: 1px; }
+  .ld-tab .tri {
+    width: 10px; height: 12px; background: var(--sw-tx);
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    transition: transform .8s var(--spring), background .4s ease;
+  }
+  .ld-tab:hover .tri { transform: translate3d(-2px, 0, 0); }
+  html[data-logos="on"] .ld-tab .tri, html[data-logos="on"] .ld-tab:hover .tri { transform: rotate(180deg); }
+
+  @media (max-width: 991.98px) { .header { padding-top: 6.4rem; } }
+  @media (max-width: 575.98px) {
+    .mode-switch { --bw: 38px; top: 10px; right: 10px; }
+    .mode-switch button span { display: none; }
+    .logo-dock { top: 54px; right: 10px; }
+  }
+
+  /* ============ Konten ============ */
+  .warn-banner { max-width: 640px; margin: 0 auto 18px; }
+  .datetime-picker { max-width: 420px; margin: 0 auto 8px; }
+  .range-hint { text-align:center; font-size:.8rem; color: var(--hint); font-family:monospace; margin-bottom:6px; transition: color .5s ease; }
+  .range-hint b { color: var(--text); }
+  .msg-bar {
+    max-width: 720px; margin: 0 auto 18px; text-align:center; font-size:.85rem;
+    border-radius:10px; padding:8px 14px; display:none; border: 1px solid transparent;
+  }
+  .msg-bar.info { background: var(--info-bg); border-color: var(--info-bd); color: var(--info-tx); }
+  .msg-bar.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-tx); }
+  .msg-bar b { font-family: monospace; }
+  .text-muted { color: var(--muted) !important; }
+
+  /* intro puzzle: sembunyikan sampai animasi dimulai (dikelola JS) */
+  html.pz-pre .pz, html.pz-pre .header { visibility: hidden; }
+
+  /* input tanggal / jam — liquid glass */
+  .glass-ui .input-group {
+    position: relative; border-radius: var(--in-r); overflow: hidden;
+    background: var(--in-bg); border: 1px solid var(--in-bd); box-shadow: var(--in-sh);
+    backdrop-filter: blur(var(--in-blur)) saturate(190%); -webkit-backdrop-filter: blur(var(--in-blur)) saturate(190%);
+    transition: background .5s ease, border-color .5s ease, box-shadow .5s ease, border-radius .5s ease, transform .5s cubic-bezier(.22,1,.36,1);
+  }
+  .glass-ui .input-group::before { /* pantulan cahaya di permukaan kaca */
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
+    background:
+      radial-gradient(circle 120px at var(--gx, 22%) var(--gy, -15%), rgba(255,255,255,calc(.8 * var(--gin))), rgba(255,255,255,0) 70%),
+      linear-gradient(180deg, rgba(255,255,255,calc(.6 * var(--gin))) 0%, rgba(255,255,255,0) 52%),
+      linear-gradient(0deg, rgba(125,190,255,calc(.18 * var(--gin))) 0%, rgba(125,190,255,0) 40%);
+  }
+  .glass-ui .input-group::after { /* tepi bening (rim light) */
+    content: ""; position: absolute; inset: 1px; z-index: 2; pointer-events: none; border-radius: inherit;
+    box-shadow:
+      inset 0 1.5px 1px rgba(255,255,255,calc(.95 * var(--gin))),
+      inset 0 -3px 8px rgba(59,130,246,calc(.16 * var(--gin))),
+      inset 0 0 0 1px rgba(255,255,255,calc(.4 * var(--gin)));
+  }
+  html:not([data-theme="classic"]) .glass-ui .input-group:hover { transform: translate3d(0,-2px,0); }
+  html:not([data-theme="classic"]) .glass-ui .input-group:focus-within {
+    box-shadow: var(--in-sh), 0 0 0 3px rgba(96,165,250,.35);
+  }
+  .glass-ui .input-group > * { position: relative; z-index: 1; border: 0 !important; border-radius: 0 !important;
+    box-shadow: none !important; color: var(--in-tx); background: transparent; transition: background .4s ease, color .5s ease; }
+  .glass-ui .input-group > * + * { border-left: 1px solid var(--in-sep) !important; }
+  .glass-ui .input-group-text { background: var(--igt-bg); color: var(--igt-tx); font-weight: 600; }
+  html:not([data-theme="classic"]) .glass-ui .input-group > :first-child { padding-left: 1.25rem; }
+  html:not([data-theme="classic"]) .glass-ui .input-group > :last-child { padding-right: 1.1rem; }
+  .glass-ui .form-control:focus { background: rgba(125,160,255,.12); }
+
+  .btn-full { font-size:.8rem; color: var(--out-tx); border: 1px solid var(--out-bd); background: transparent;
+    transition: color .4s ease, background .4s ease, border-color .4s ease; }
+  .btn-full:hover { background: var(--out-hover-bg); color: var(--out-hover-tx); border-color: var(--out-hover-bg); }
+
+  /* ============ Kartu aktivitas ============ */
+  .heatmap-card {
+    position: relative; overflow: hidden; height: 100%;
+    background-color: var(--card-bg); border: 1px solid var(--card-bd); border-radius: 15px;
+    box-shadow: var(--card-sh), var(--emb);
+    backdrop-filter: blur(var(--card-blur)) saturate(170%); -webkit-backdrop-filter: blur(var(--card-blur)) saturate(170%);
+    transform: perspective(900px) translate3d(0,0,0) rotateX(0deg) rotateY(0deg);
+    transition: transform .6s cubic-bezier(.22,1,.36,1), box-shadow .6s ease,
+                background-color .6s ease, border-color .6s ease, border-radius .6s ease;
+    will-change: transform;
+  }
+  html[data-theme="glass"] .heatmap-card, html[data-theme="dark"] .heatmap-card { border-radius: 24px; }
+  .heatmap-card:hover {
+    transform: perspective(900px) translate3d(0,var(--lift),0)
+               rotateX(calc(var(--rx, 0) * var(--tiltk) * 1deg)) rotateY(calc(var(--ry, 0) * var(--tiltk) * 1deg));
+    box-shadow: var(--card-sh-hover), var(--emb);
+  }
+  .heatmap-card .glare {
+    position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit;
+    opacity: 0; transition: opacity .5s ease;
+    background:
+      radial-gradient(circle 200px at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 70%),
+      linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.2) 49%, rgba(255,255,255,0) 60%);
+    background-size: 100% 100%, 260% 100%;
+    background-position: 0 0, var(--sx, 50%) 0;
+    background-repeat: no-repeat;
+  }
+  html[data-theme="dark"] .heatmap-card .glare {
+    background:
+      radial-gradient(circle 200px at var(--mx, 50%) var(--my, 50%), rgba(191,219,254,.14) 0%, rgba(191,219,254,0) 70%),
+      linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.1) 49%, rgba(255,255,255,0) 60%);
+    background-size: 100% 100%, 260% 100%; background-position: 0 0, var(--sx, 50%) 0; background-repeat: no-repeat;
+  }
+  .heatmap-card:hover .glare { opacity: var(--glare); }
+
+  .loading-overlay {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--overlay); display: none; flex-direction: column; gap: 10px;
+    justify-content: center; align-items: center; z-index: 100; border-radius: inherit;
+  }
+  .loading-overlay small { font-family: monospace; color: var(--muted); letter-spacing: .05em; }
+  .heatmap-container {
+    width: 100%; aspect-ratio: 4/3; position: relative;
+    background-color: var(--hmap-bg); border-radius: 10px; overflow: hidden; margin-bottom: 14px;
+    transition: background-color .6s ease;
+  }
+  .heatmap-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
+  .card-title { color: var(--text); font-weight: 600; margin-bottom: 2px; transition: color .5s ease; }
+  .card-icon { font-size: 1.25rem; margin-right: 8px; }
+  .card-sub { font-size: .8rem; color: var(--muted); font-family: monospace; transition: color .5s ease; }
+  .card-count { font-size: 1.5rem; font-weight: 700; }
+
+  .btn-generate {
+    --gb: linear-gradient(115deg, #3a0b78 0%, #3b3bb0 38%, #1d4ed8 62%, #3a0b78 100%);
+    position: relative; overflow: hidden; isolation: isolate;
+    padding: 12px 30px; font-size: 1.05rem; font-weight: 600; margin-top: 10px;
+    background: #14206b;
+    border: 1px solid var(--btn-bd); border-radius: var(--btn-r); box-shadow: var(--btn-sh);
+    transition: transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s ease,
+                border-radius .5s ease, border-color .5s ease;
+  }
+  /* lapisan gradasi 3x lebar yang bergeser pelan (transform saja -> ringan) */
+  .btn-generate::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 300%; z-index: -1;
+    background: var(--gb); will-change: transform;
+    animation: btnFlow 11s ease-in-out infinite alternate;
+  }
+  @keyframes btnFlow { from { transform: translate3d(0,0,0); } to { transform: translate3d(-66.666%,0,0); } }
+  html[data-theme="glass"] .btn-generate { --gb: linear-gradient(115deg, #0a1a4f 0%, #173a9e 25%, #2b6fd6 50%, #173a9e 75%, #0a1a4f 100%); }
+  html[data-theme="dark"]  .btn-generate { --gb: linear-gradient(115deg, #070b22 0%, #1a1860 25%, #27399f 50%, #1a1860 75%, #070b22 100%); }
+  .btn-generate:hover:not(:disabled) { transform: scale(1.05); box-shadow: var(--btn-sh-hover); }
+  .btn-generate:disabled { opacity: .65; }
+  .pipeline-note { font-size: .78rem; font-family: monospace; }
+
+  @media (hover: none) {
+    .heatmap-card .glare, .ld-logo .glare { display: none; }
+    .heatmap-card:hover { transform: perspective(900px) translate3d(0,-4px,0) rotateX(0deg) rotateY(0deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hl-glass, .hl-dark, .orb i { animation: none !important; }
+    .heatmap-card, .mode-switch .ms-ind { transition-duration: .01s; }
+  }
+
+  /* ===== kartu: tepi gradasi tipis (biru / merah / hijau) + efek timbul halus ===== */
+  :root { --emb: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 5px rgba(15,23,42,.06); }
+  html[data-theme="glass"] { --emb: inset 0 1.5px 1px rgba(255,255,255,.95), inset 0 -3px 7px rgba(30,64,175,.07); }
+  html[data-theme="dark"]  { --emb: inset 0 1px 0 rgba(255,255,255,.1), inset 0 -3px 8px rgba(0,0,0,.35); }
+
+  .heatmap-card::before {
+    content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    border-radius: inherit; padding: 2px; opacity: .78;
+    background: linear-gradient(115deg, var(--ad, #1e3a8a) 0%, var(--accent, #3b82f6) 30%, var(--al, #93c5fd) 50%, var(--accent, #3b82f6) 70%, var(--ad, #1e3a8a) 100%);
+    background-size: 300% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: hueShift 12s ease-in-out infinite alternate;
+    animation-delay: calc(var(--n, 0) * -3.5s);
+  }
+  .heatmap-container { box-shadow: 0 1px 0 rgba(255,255,255,.85); }
+  .heatmap-container::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+    box-shadow: inset 0 2px 5px rgba(15,23,42,.14), inset 0 0 0 1px rgba(15,23,42,.05);
+  }
+  html[data-theme="dark"] .heatmap-container { box-shadow: 0 1px 0 rgba(255,255,255,.06); }
+  html[data-theme="dark"] .heatmap-container::after {
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.05);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .heatmap-card::before, .btn-generate::before { animation: none !important; }
+  }
+
+  /* denyut halus pada tombol Generate setelah auto-scroll tiba */
+  .btn-nudge { animation: btnNudge .9s ease-in-out 1; }
+  @keyframes btnNudge { 0% { transform: scale(1); } 35% { transform: scale(1.07); } 100% { transform: scale(1); } }
+
+  /* feedback tekan ala iOS */
+  .btn, .mode-switch button, .ld-tab { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .btn:active:not(:disabled) { transform: scale(.955) !important; transition-duration: .12s !important; transition-timing-function: var(--ios) !important; }
+  .mode-switch button:active { transform: scale(.94); transition: transform .12s var(--ios); }
+  .ld-tab:active { transform: scale(.88); transition: transform .12s var(--ios), background .35s ease; }
+  .btn-generate { transition-timing-function: var(--spring) !important; }
+</style>
+</head>
+<body>
+
+  <div class="mode-switch pz" id="modeSwitch" role="radiogroup" aria-label="Mode tampilan">
+    <span class="ms-ind"></span>
+    <button type="button" role="radio" data-mode="classic" title="Mode normal"><i class="bi bi-grid"></i><span>Normal</span></button>
+    <button type="button" role="radio" data-mode="glass" title="Mode light"><i class="bi bi-sun"></i><span>Light</span></button>
+    <button type="button" role="radio" data-mode="dark" title="Mode dark"><i class="bi bi-moon-stars"></i><span>Dark</span></button>
+  </div>
+
+  <!-- Dock logo: default tertutup. Klik segitiga untuk menggulung/membuka pita.
+       Polinema memakai file asli logo-polinema.png (tidak digambar ulang). -->
+  <div class="logo-dock pz" id="logoDock">
+    <div class="ld-ribbon" id="ldRibbon">
+      <div class="ld-clip">
+        <div class="ld-body">
+          <div class="ld-item" style="--k:0">
+            <div class="ld-logo" role="img" aria-label="Logo Polban" tabindex="0">
+              <svg viewBox="-10 0 1600 1600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path fill="#FB9503" d="M107 408 L790 13 L907 80 L143 630 L107 630 Z"/>
+            <path fill="#FB9503" d="M107 630 L143 630 L1023 148 L1160 227 L146 893 L107 893 Z"/>
+            <path fill="#FB9503" d="M107 893 L146 893 L1285 300 L1388 360 L107 1192 Z"/>
+            <path fill="#1604E1" d="M1473 408 L1473 1197 L790 1590 L107 1195 L415 1016 A433 433 0 1 0 1168 583 Z"/>
+          </svg>
+              <span class="glare"></span>
+            </div>
+            <span class="ld-cap">Polban</span>
+          </div>
+          <span class="ld-sep"></span>
+          <div class="ld-item" style="--k:1">
+            <div class="ld-logo raw" role="img" aria-label="Logo Polinema" tabindex="0">
+              <img src="/logo/logo-polinema.png" alt="Logo Politeknik Negeri Malang" width="36" height="36" draggable="false">
+            </div>
+            <span class="ld-cap">Polinema</span>
+          </div>
+        </div>
+      </div>
+      <span class="ld-roll"></span>
+    </div>
+    <button type="button" class="ld-tab" id="ldToggle" aria-expanded="false" title="Tampilkan logo" aria-label="Tampilkan / sembunyikan logo"><span class="tri"></span></button>
+  </div>
+
+  <div class="header" id="hdr">
+    <div class="hl hl-classic"></div><div class="hl hl-glass"></div><div class="hl hl-dark"></div>
+    <span class="orb o1" data-p=".18"><i></i></span>
+    <span class="orb o2" data-p=".30"><i></i></span>
+    <span class="orb o3" data-p=".12"><i></i></span>
+    <span class="hglare"></span>
+    <div class="container text-center" id="hdrInner">
+      <div class="ttl-3d" id="ttl3d">
+        <h1 class="display-5 mb-2 fw-bold pz" id="ttlMain">Retail Activity Analytics</h1>
+        <p class="lead mb-0 pz" id="ttlSub">Customer demographic heatmap visualization for Business Intelligence</p>
+      </div>
+      <div class="badges">
+        <span class="badge-pill pz" style="--n:0"><span class="dot" id="statDot"></span><span id="statTxt">ONLINE</span></span>
+        <span class="badge-pill pz" style="--n:1">MODEL: <span id="mModel">&mdash;</span></span>
+        <span class="badge-pill pz" style="--n:2">DEVICE: <span id="mDev">&mdash;</span></span>
+        <span class="badge-pill pz" style="--n:3">DATA: <span id="mData">&mdash;</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-3">
+    <div id="warnBanner" class="alert alert-warning warn-banner text-center d-none" role="alert"></div>
+
+    <!-- Date/Time Picker -->
+    <div class="row g-3 mb-1 glass-ui">
+      <div class="col-md-6 datetime-picker pz">
+        <div class="input-group">
+          <span class="input-group-text">Mulai</span>
+          <input type="date" id="startDate" class="form-control">
+          <input type="time" id="startTime" class="form-control" value="09:09">
+        </div>
+      </div>
+      <div class="col-md-6 datetime-picker pz">
+        <div class="input-group">
+          <span class="input-group-text">Selesai</span>
+          <input type="date" id="endDate" class="form-control">
+          <input type="time" id="endTime" class="form-control" value="12:08">
+        </div>
+      </div>
+    </div>
+
+    <div class="range-hint pz" id="rangeHint">Memuat rentang data&hellip;</div>
+    <div class="text-center mb-3 pz">
+      <button class="btn btn-sm btn-full" id="fullRangeBtn">
+        <i class="bi bi-arrows-fullscreen me-1"></i>Rentang penuh (semua data)
+      </button>
+    </div>
+
+    <div class="msg-bar" id="msgBar"></div>
+
+    <!-- Heatmap Cards -->
+    <div class="row g-4" id="cardsRow"></div>
+
+    <div class="text-center mt-4 pz">
+      <button class="btn btn-generate btn-lg text-white" id="generateBtn">
+        <span class="spinner-border spinner-border-sm me-2 d-none" id="btnSpinner"></span>
+        <i class="bi bi-arrow-clockwise me-2" id="btnIcon"></i><span id="btnText">Generate Heatmaps</span>
+      </button>
+    </div>
+
+    <p class="text-center text-muted mt-4 pipeline-note pz">
+      PIPELINE: YOLOv11m &rarr; SORT &rarr; DepthAnythingV2 + ResNet50 (fused 4096) &rarr; BiGRU &rarr; KDE (coolwarm)
+    </p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  "use strict";
+  const el = id => document.getElementById(id);
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const ACTS = [
+    { k: "buyingproduct", name: "Buying Product", sub: "Beli produk",       icon: "bi-bag-check-fill",         color: "#10B981", dk: "#047857", lt: "#86efac" },
+    { k: "putback",       name: "Put Back",        sub: "Kembalikan produk", icon: "bi-arrow-counterclockwise", color: "#EF4444", dk: "#b91c1c", lt: "#fca5a5" },
+    { k: "sightseeing",   name: "Sightseeing",     sub: "Melihat-lihat",    icon: "bi-eye-fill",               color: "#3B82F6", dk: "#1d4ed8", lt: "#7dd3fc" },
+  ];
+
+  // Rentang data asli (Date objects). Generate hanya menolak nilai DI LUAR ini.
+  let WIN = { start: null, end: null };
+
+  /* ============ Mode tampilan ============ */
+  const MODES = ["classic", "glass", "dark"];
+  function setMode(m, save) {
+    if (MODES.indexOf(m) < 0) m = "glass";
+    document.documentElement.setAttribute("data-theme", m);
+    el("modeSwitch").style.setProperty("--i", MODES.indexOf(m));
+    el("modeSwitch").querySelectorAll("button").forEach(b => {
+      const on = b.dataset.mode === m;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+    if (save) { try { localStorage.setItem("ra-theme", m); } catch (e) {} }
+  }
+  function initMode() {
+    const cur = document.documentElement.getAttribute("data-theme") || "glass";
+    setMode(cur, false);
+    el("modeSwitch").querySelectorAll("button").forEach(b =>
+      b.addEventListener("click", () => setMode(b.dataset.mode, true)));
+  }
+
+  /* ============ Dock logo: pita menggulung ============ */
+  function setLogos(on, animate) {
+    const root = document.documentElement, rib = el("ldRibbon"), b = el("ldToggle");
+    if (animate && !REDUCED) {
+      rib.classList.add("anim");
+      clearTimeout(setLogos.t);
+      setLogos.t = setTimeout(() => rib.classList.remove("anim"), 1000);
+    }
+    root.setAttribute("data-logos", on ? "on" : "off");
+    b.setAttribute("aria-expanded", on ? "true" : "false");
+    b.title = on ? "Sembunyikan logo" : "Tampilkan logo";
+  }
+  function initLogos() {
+    setLogos(false, false);
+    el("ldToggle").addEventListener("click", () =>
+      setLogos(document.documentElement.getAttribute("data-logos") === "off", true));
+
+    document.querySelectorAll(".ld-logo").forEach(lg => {
+      lg.addEventListener("mousemove", ev => {
+        const r = lg.getBoundingClientRect();
+        const x = ev.clientX - r.left, y = ev.clientY - r.top;
+        lg.style.setProperty("--mx", x + "px");
+        lg.style.setProperty("--my", y + "px");
+        lg.style.setProperty("--sx", (100 - (x / r.width) * 100).toFixed(1) + "%");
+        lg.style.setProperty("--ry", (((x / r.width) - .5) * 16).toFixed(2));
+        lg.style.setProperty("--rx", ((.5 - (y / r.height)) * 16).toFixed(2));
+      });
+      lg.addEventListener("mouseleave", () => {
+        lg.style.setProperty("--rx", "0");
+        lg.style.setProperty("--ry", "0");
+      });
+    });
+  }
+
+  /* ============ Kartu ============ */
+  function buildCards() {
+    const row = el("cardsRow");
+    row.innerHTML = "";
+    ACTS.forEach((a, idx) => {
+      const col = document.createElement("div");
+      col.className = "col-lg-4 pz";
+      col.innerHTML = `
+        <div class="heatmap-card p-3 d-flex flex-column" style="--accent:${a.color};--ad:${a.dk};--al:${a.lt};--n:${idx}">
+          <span class="glare"></span>
+          <div class="loading-overlay" id="${a.k}Loading">
+            <div class="spinner-border" style="color:${a.color};width:3rem;height:3rem;"></div>
+            <small>memproses&hellip;</small>
+          </div>
+          <h4 class="text-center card-title"><i class="bi ${a.icon} card-icon" style="color:${a.color}"></i>${a.name}</h4>
+          <div class="text-center card-sub mb-2">${a.sub}</div>
+          <div class="heatmap-container flex-grow-1">
+            <img id="${a.k}Heatmap" class="heatmap-img" src="/media/floorplan" alt="${a.name} heatmap">
+          </div>
+          <div class="text-center">
+            <span class="card-count" style="color:${a.color}" id="${a.k}Count">&mdash;</span>
+            <div class="card-sub">titik terdeteksi</div>
+          </div>
+        </div>`;
+      row.appendChild(col);
+
+      const card = col.querySelector(".heatmap-card");
+      card.addEventListener("mousemove", ev => {
+        const r = card.getBoundingClientRect();
+        const x = ev.clientX - r.left, y = ev.clientY - r.top;
+        card.style.setProperty("--mx", x + "px");
+        card.style.setProperty("--my", y + "px");
+        card.style.setProperty("--sx", (100 - (x / r.width) * 100).toFixed(1) + "%");
+        card.style.setProperty("--ry", (((x / r.width) - .5) * 7).toFixed(2));
+        card.style.setProperty("--rx", ((.5 - (y / r.height)) * 7).toFixed(2));
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.setProperty("--rx", "0");
+        card.style.setProperty("--ry", "0");
+      });
+    });
+  }
+
+  /* ============ Judul: outline -> terisi putih mengalir dari sisi masuk kursor ============ */
+  function initTitleFill() {
+    const h = el("ttlMain");
+    const txt = h.textContent.trim();
+    h.setAttribute("aria-label", txt);
+    h.innerHTML = '<span class="fx"><span class="fx-line" aria-hidden="true">' + txt +
+                  '</span><span class="fx-fill" aria-hidden="true">' + txt + '</span></span>';
+    if (REDUCED) return;
+    const fx = h.querySelector(".fx"), fill = h.querySelector(".fx-fill");
+    let anim = null;
+    fx.addEventListener("mouseenter", ev => {
+      if (anim && anim.playState === "running") return;
+      const r = fx.getBoundingClientRect();
+      const fromRight = ev.clientX > r.left + r.width / 2;
+      const E = "-24px";
+      const hidden = fromRight ? `inset(${E} ${E} ${E} 100%)` : `inset(${E} 100% ${E} ${E})`;
+      if (anim) anim.cancel();
+      anim = fill.animate(
+        [{ clipPath: hidden }, { clipPath: `inset(${E})` }],
+        { duration: 1100, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" });
+    });
+  }
+
+  /* ============ Header: kilau lembut + miring 3D + parallax halus ============ */
+  function initHeader() {
+    const hdr = el("hdr"), inner = el("hdrInner");
+    const orbs = Array.from(hdr.querySelectorAll(".orb"));
+
+    initTitleFill();
+
+    hdr.addEventListener("mousemove", ev => {
+      const r = hdr.getBoundingClientRect();
+      const x = ev.clientX - r.left, y = ev.clientY - r.top;
+      hdr.style.setProperty("--hx", x + "px");
+      hdr.style.setProperty("--hy", y + "px");
+    });
+
+    if (REDUCED) return;
+
+    // parallax dengan interpolasi (lerp) per frame -> mulus
+    let target = 0, cur = 0, raf = 0;
+    function apply(y) {
+      const k = Math.min(y / 420, 1);
+      inner.style.transform = `translate3d(0,${(y * 0.42).toFixed(2)}px,0) scale(${(1 - k * 0.06).toFixed(4)})`;
+      inner.style.opacity = (1 - k * 0.95).toFixed(3);
+      orbs.forEach(o => { o.style.transform = `translate3d(0,${(y * parseFloat(o.dataset.p) * 1.6).toFixed(2)}px,0)`; });
+    }
+    function loop() {
+      cur += (target - cur) * 0.12;
+      if (Math.abs(target - cur) < 0.08) { cur = target; apply(cur); raf = 0; return; }
+      apply(cur);
+      raf = requestAnimationFrame(loop);
+    }
+    window.addEventListener("scroll", () => {
+      target = Math.max(0, Math.min(window.scrollY, 700));
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    target = cur = Math.min(window.scrollY, 700); apply(cur);
+  }
+
+  /* kilau kaca pada kolom tanggal / jam */
+  function initGlassInputs() {
+    document.querySelectorAll(".glass-ui .input-group").forEach(g => {
+      g.addEventListener("mousemove", ev => {
+        const r = g.getBoundingClientRect();
+        g.style.setProperty("--gx", (ev.clientX - r.left) + "px");
+        g.style.setProperty("--gy", (ev.clientY - r.top) + "px");
+      });
+      g.addEventListener("mouseleave", () => {
+        g.style.setProperty("--gx", "22%");
+        g.style.setProperty("--gy", "-15%");
+      });
+    });
+  }
+
+  /* ============ Intro ala iOS ============
+     Bahasa gerak iPhone: elemen naik dari bawah dengan pegas (spring) yang memantul sangat halus,
+     blur-in tipis, stagger rapat. Header turun seperti Dynamic Island (menetes dari tepi atas).
+     Hanya transform/opacity/filter. Easing pegas memakai CSS linear(); fallback kurva sheet iOS. */
+  function playIntro() {
+    const root = document.documentElement;
+    if (REDUCED) { root.classList.remove("pz-pre"); return; }
+
+    const vh = window.innerHeight;
+    const hasLinear = window.CSS && CSS.supports && CSS.supports("animation-timing-function", "linear(0, 1)");
+    const SPRING = hasLinear ? getComputedStyle(root).getPropertyValue("--spring").trim() : "cubic-bezier(.32,.72,0,1)";
+    const IOS = "cubic-bezier(.32,.72,0,1)";
+    const hdr = el("hdr");
+
+    const items = Array.from(document.querySelectorAll(".pz")).map(n => ({
+      n, r: n.getBoundingClientRect(), inHdr: hdr.contains(n)
+    }));
+    const release = (a, n) => a.finished.then(() => { n.style.willChange = ""; }).catch(() => {});
+
+    // header: jatuh dari tepi atas, melebar seperti Dynamic Island
+    hdr.style.willChange = "transform, opacity";
+    hdr.style.transformOrigin = "50% 0";
+    release(hdr.animate([
+      { opacity: 0, transform: "translate3d(0,-70px,0) scale(.86, .5)" },
+      { opacity: 1, offset: .25 },
+      { opacity: 1, transform: "translate3d(0,0,0) scale(1, 1)" }
+    ], { duration: 1100, easing: SPRING, fill: "backwards" }), hdr);
+
+    let k = 0;
+    items.forEach(({ n, r, inHdr }) => {
+      if (!inHdr && r.top > vh + 40) return;
+      const big = r.height > 150;
+      const rise = big ? 56 : 26;
+      const delay = 320 + k * 70;
+      const dur = big ? 1050 : 900;
+
+      n.style.willChange = big ? "transform, opacity" : "transform, opacity, filter";
+      const a = n.animate([
+        { opacity: 0, transform: `translate3d(0,${rise}px,0) scale(${big ? .96 : .9})`, filter: big ? "none" : "blur(6px)" },
+        { opacity: 1, offset: .35, filter: big ? "none" : "blur(0px)" },
+        { opacity: 1, transform: "translate3d(0,0,0) scale(1)", filter: "none" }
+      ], { duration: dur, delay, easing: SPRING, fill: "backwards" });
+      release(a, n);
+      k++;
+    });
+
+    root.classList.remove("pz-pre");
+  }
+
+  /* ============ Auto-scroll halus ke tombol Generate ============
+     Dipicu setelah jam mulai DAN selesai sama-sama diubah (jeda singkat supaya tidak
+     melompat saat masih memilih). Kurva: mulai lembut -> sedang -> melambat di akhir.
+     Laptop dibuat lebih pelan daripada HP. Batal otomatis bila pengguna menyentuh/scroll. */
+  const scrollCtl = { raf: 0, timer: 0, prev: "" };
+
+  function cubicBezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = t => ((ax * t + bx) * t + cx) * t;
+    const Y = t => ((ay * t + by) * t + cy) * t;
+    const dX = t => (3 * ax * t + 2 * bx) * t + cx;
+    return x => {
+      let t = x;
+      for (let i = 0; i < 8; i++) {            // Newton-Raphson
+        const e = X(t) - x, d = dX(t);
+        if (Math.abs(e) < 1e-5 || Math.abs(d) < 1e-6) break;
+        t -= e / d;
+      }
+      return Y(Math.min(1, Math.max(0, t)));
+    };
+  }
+  const SCROLL_EASE = cubicBezier(.32, .72, 0, 1);   // kurva iOS
+
+  function cancelAutoScroll() {
+    if (scrollCtl.raf) {
+      cancelAnimationFrame(scrollCtl.raf);
+      scrollCtl.raf = 0;
+      document.documentElement.style.scrollBehavior = scrollCtl.prev;
+    }
+  }
+
+  function smoothScrollToGenerate() {
+    if (REDUCED) return;
+    cancelAutoScroll();
+    const btn = el("generateBtn");
+    const r = btn.getBoundingClientRect();
+    const vh = window.innerHeight;
+    if (r.top >= 0 && r.bottom <= vh) return;               // tombol sudah terlihat
+
+    const root = document.documentElement;
+    const maxY = root.scrollHeight - vh;
+    const startY = window.scrollY;
+    const targetY = Math.max(0, Math.min(maxY, startY + r.top - (vh / 2 - r.height / 2)));
+    const dist = targetY - startY;
+    if (Math.abs(dist) < 4) return;
+
+    const mobile = window.matchMedia("(max-width: 767.98px), (pointer: coarse)").matches;
+    const pxPerMs = mobile ? 1.4 : 0.8;                      // laptop lebih pelan
+    const dur = Math.max(mobile ? 900 : 1200, Math.min(mobile ? 2200 : 3000, Math.abs(dist) / pxPerMs));
+
+    scrollCtl.prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";                      // matikan smooth bawaan Bootstrap agar tidak bentrok
+    const t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, startY + dist * SCROLL_EASE(t));
+      if (t < 1) { scrollCtl.raf = requestAnimationFrame(step); return; }
+      scrollCtl.raf = 0;
+      root.style.scrollBehavior = scrollCtl.prev;
+      btn.classList.remove("btn-nudge"); void btn.offsetWidth; btn.classList.add("btn-nudge");
+      setTimeout(() => btn.classList.remove("btn-nudge"), 1000);
+    };
+    scrollCtl.raf = requestAnimationFrame(step);
+  }
+
+  function scheduleAutoScroll() {
+    clearTimeout(scrollCtl.timer);
+    scrollCtl.timer = setTimeout(smoothScrollToGenerate, 1100);
+  }
+
+  function initAutoScroll() {
+    // setiap perubahan jam/tanggal memulai ulang hitung mundur; scroll jalan saat pengguna selesai memilih
+    ["startDate", "startTime", "endDate", "endTime"].forEach(id => {
+      const n = el(id);
+      n.addEventListener("change", scheduleAutoScroll);
+      n.addEventListener("input", scheduleAutoScroll);
+    });
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(ev =>
+      window.addEventListener(ev, () => { clearTimeout(scrollCtl.timer); cancelAutoScroll(); }, { passive: true }));
+  }
+
+  /* ============ Util tanggal ============ */
+  const pad = n => String(n).padStart(2, "0");
+  function toParts(d) {
+    return {
+      date: d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()),
+      time: pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()),
+      hm:   pad(d.getHours()) + ":" + pad(d.getMinutes()),
+    };
+  }
+  function fmt(d) { const p = toParts(d); return p.date + " " + p.time; }
+
+  function pickerToDate(dateId, timeId) {
+    const dv = el(dateId).value;
+    if (!dv) return null;
+    let tv = el(timeId).value;
+    if (!tv) return null;
+    if (tv.length === 5) tv += ":00";
+    const d = new Date(`${dv}T${tv}`);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function setPicker(dateId, timeId, d) {
+    const p = toParts(d);
+    el(dateId).value = p.date;
+    el(timeId).value = p.hm;
+  }
+
+  function showMsg(kind, html) {
+    const bar = el("msgBar");
+    bar.className = "msg-bar " + kind;
+    bar.innerHTML = html;
+    bar.style.display = "block";
+  }
+
+  async function loadStatus() {
+    try {
+      const s = await (await fetch("/api/status")).json();
+      el("mDev").textContent = s.gpu_name ? ("GPU · " + s.gpu_name) : (s.device || "cpu").toUpperCase();
+      el("mModel").textContent = s.bigru_loaded ? "BiGRU (live)" : "BiGRU (csv)";
+      if (!s.root_exists) {
+        el("statDot").classList.add("bad");
+        el("statTxt").textContent = "DATA NOT FOUND";
+        el("warnBanner").textContent = "Folder data tidak ditemukan di server — cek DATA_DIR di .env / config.py.";
+        el("warnBanner").classList.remove("d-none");
+      }
+    } catch (e) {
+      el("statDot").classList.add("bad");
+      el("statTxt").textContent = "OFFLINE";
+    }
+  }
+
+  async function loadMeta() {
+    let startIso = "2023-06-15T09:09:59", endIso = "2023-06-15T12:08:10", hasSeg = false;
+    try {
+      const m = await (await fetch("/api/meta")).json();
+      if (m && m.ok) {
+        startIso = m.start_datetime || startIso;
+        endIso = m.end_datetime ||
+                 new Date(new Date(startIso).getTime() + (m.duration_sec || 1800) * 1000).toISOString();
+        hasSeg = !!m.has_segments;
+      }
+    } catch (e) { /* pakai default */ }
+
+    WIN.start = new Date(startIso);
+    WIN.end   = new Date(endIso);
+
+    const ps = toParts(WIN.start), pe = toParts(WIN.end);
+    el("startDate").min = ps.date; el("startDate").max = pe.date;
+    el("endDate").min   = ps.date; el("endDate").max   = pe.date;
+
+    setPicker("startDate", "startTime", WIN.start);
+    setPicker("endDate", "endTime", WIN.end);
+
+    el("mData").textContent = ps.date;
+    el("rangeHint").innerHTML =
+      `Rentang data tersedia: <b>${fmt(WIN.start)}</b> &rarr; <b>${fmt(WIN.end)}</b>` +
+      (hasSeg ? "" : " &middot; <span class='text-danger'>segments.json belum dibuat (pakai fallback)</span>");
+  }
+
+  function setLoading(k, show) {
+    const ov = el(k + "Loading");
+    if (ov) ov.style.display = show ? "flex" : "none";
+  }
+  function setBusy(b) {
+    el("generateBtn").disabled = b;
+    el("btnSpinner").classList.toggle("d-none", !b);
+    el("btnIcon").classList.toggle("d-none", b);
+    el("btnText").textContent = b ? "Memproses…" : "Generate Heatmaps";
+    el("statDot").classList.toggle("busy", b);
+    el("statTxt").textContent = b ? "CLASSIFYING · MAPPING · KDE" : "ONLINE";
+  }
+  function toIsoLocal(d) { const p = toParts(d); return `${p.date}T${p.time}`; }
+
+  async function generate() {
+    let sd = pickerToDate("startDate", "startTime");
+    let ed = pickerToDate("endDate", "endTime");
+
+    if (!sd) sd = new Date(WIN.start);
+    if (!ed) ed = new Date(WIN.end);
+    if (sd > ed) { const t = sd; sd = ed; ed = t; }
+
+    // Picker presisi menit; menit batas dianggap = batas asli (detik ikut)
+    const minute = d => Math.floor(d.getTime() / 60000);
+    if (minute(sd) === minute(WIN.start)) sd = new Date(WIN.start);
+    if (minute(ed) === minute(WIN.end))   ed = new Date(WIN.end);
+
+    const notes = [];
+    if (sd < WIN.start) { sd = new Date(WIN.start); notes.push("jam mulai dikembalikan ke awal data"); }
+    if (sd > WIN.end)   { sd = new Date(WIN.end);   notes.push("jam mulai melebihi akhir data"); }
+    if (ed > WIN.end)   { ed = new Date(WIN.end);   notes.push("jam selesai dikembalikan ke akhir data"); }
+    if (ed < WIN.start) { ed = new Date(WIN.start); notes.push("jam selesai sebelum awal data"); }
+
+    if (notes.length) {
+      setPicker("startDate", "startTime", sd);
+      setPicker("endDate", "endTime", ed);
+    }
+
+    const start = toIsoLocal(sd), end = toIsoLocal(ed);
+
+    setBusy(true);
+    ACTS.forEach(a => setLoading(a.k, true));
+    try {
+      const url = "/api/generate?start=" + encodeURIComponent(start) +
+                  "&end=" + encodeURIComponent(end) + "&_=" + Date.now();
+      const httpRes = await fetch(url);
+      let res;
+      try { res = await httpRes.json(); }
+      catch (_) { throw new Error("Server mengembalikan respons non-JSON (HTTP " + httpRes.status + ")"); }
+      if (!httpRes.ok || res.ok === false) throw new Error(res.error || ("Gagal generate heatmap (HTTP " + httpRes.status + ")"));
+
+      const norm = s => String(s).toLowerCase().replace(/[^a-z]/g, "");
+      const pool = res.images || res.heatmaps || res.heatmap || {};
+      const poolN = {};
+      Object.keys(pool).forEach(k => { poolN[norm(k)] = pool[k]; });
+      const countsN = {};
+      Object.keys(res.counts || {}).forEach(k => { countsN[norm(k)] = res.counts[k]; });
+
+      let total = 0, shown = 0;
+      ACTS.forEach(a => {
+        const img = el(a.k + "Heatmap");
+        let src = poolN[norm(a.k)];
+        const cnt = Number(countsN[norm(a.k)] || 0);
+        total += cnt;
+        el(a.k + "Count").textContent = cnt.toLocaleString("id");
+
+        if (!src) { setLoading(a.k, false); return; }
+        if (/^[A-Za-z0-9+/=\s]{200,}$/.test(src)) src = "data:image/png;base64," + src.replace(/\s/g, "");
+        else if (!/^(data:|https?:|\/)/.test(src)) src = "/" + src;
+        if (!src.startsWith("data:")) src += (src.includes("?") ? "&" : "?") + "_=" + Date.now();
+
+        shown++;
+        img.onload  = () => setLoading(a.k, false);
+        img.onerror = () => { setLoading(a.k, false); showMsg("warn", "Gambar heatmap <b>" + a.name + "</b> gagal dimuat dari server."); };
+        img.src = src;
+      });
+
+      const lim = `Batas data: <b>${fmt(WIN.start)}</b> &rarr; <b>${fmt(WIN.end)}</b>`;
+      if (notes.length) {
+        showMsg("warn", `Input di luar rentang data &rarr; ${notes.join(", ")}. ${lim}`);
+      } else if (!shown) {
+        showMsg("warn", "Server merespons OK tetapi tidak mengirim gambar heatmap. Cek key <b>images</b> pada /api/generate (harus berisi buyingproduct, putback, sightseeing).");
+      } else if (total === 0) {
+        showMsg("warn", `Tidak ada titik terdeteksi pada <b>${start.replace("T"," ")}</b> &rarr; <b>${end.replace("T"," ")}</b>. ${lim}`);
+      } else {
+        showMsg("info",
+          `Menampilkan <b>${start.replace("T"," ")}</b> &rarr; <b>${end.replace("T"," ")}</b>` +
+          ` &middot; total titik: <b>${total.toLocaleString("id")}</b>`);
+      }
+    } catch (e) {
+      console.error(e);
+      showMsg("warn", "Error: " + e.message);
+      ACTS.forEach(a => setLoading(a.k, false));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function useFullRange() {
+    if (WIN.start && WIN.end) {
+      setPicker("startDate", "startTime", WIN.start);
+      setPicker("endDate", "endTime", WIN.end);
+      el("msgBar").style.display = "none";
+      scheduleAutoScroll();
+    }
+  }
+
+  initMode();
+  initLogos();
+  buildCards();
+  initHeader();
+  initGlassInputs();
+  loadStatus();
+  loadMeta();
+  el("generateBtn").addEventListener("click", generate);
+  el("fullRangeBtn").addEventListener("click", useFullRange);
+  initAutoScroll();
+  playIntro();
+  </script>
+</body>
+</html>

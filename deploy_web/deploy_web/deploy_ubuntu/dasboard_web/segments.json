@@ -1,0 +1,1497 @@
+{
+  "fps_default": 15,
+  "cameras": {
+    "Cam 1": {
+      "raw_start": "2023-06-15T09:10:07"
+    },
+    "Cam 2": {
+      "raw_start": "2023-06-15T09:09:59"
+    },
+    "Cam 3": {
+      "raw_start": "2023-06-15T09:15:12"
+    },
+    "Cam 4": {
+      "raw_start": "2023-06-15T09:13:19"
+    }
+  },
+  "parts": {
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part10": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:10:07",
+          "n_frames": 1863
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part11": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:21:13",
+          "n_frames": 246
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part12": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:22:41",
+          "n_frames": 99
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part13": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:23:17",
+          "n_frames": 103
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part14": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:23:54",
+          "n_frames": 283
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part15": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:25:35",
+          "n_frames": 204
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part16": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:26:48",
+          "n_frames": 219
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part17": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:28:06",
+          "n_frames": 129
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part18": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:28:52",
+          "n_frames": 968
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part19": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:34:39",
+          "n_frames": 464
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part1": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:37:25",
+          "n_frames": 134
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part20": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:38:13",
+          "n_frames": 109
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part21": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:38:52",
+          "n_frames": 266
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part22": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:40:27",
+          "n_frames": 130
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part23": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:41:14",
+          "n_frames": 710
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part24": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:45:28",
+          "n_frames": 70
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part25": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:45:53",
+          "n_frames": 151
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part26": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:46:47",
+          "n_frames": 145
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part27": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:47:39",
+          "n_frames": 249
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part28": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:49:08",
+          "n_frames": 816
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part29": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:54:00",
+          "n_frames": 264
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part2": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:55:35",
+          "n_frames": 2253
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part30": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:09:01",
+          "n_frames": 133
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part31": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:09:48",
+          "n_frames": 110
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part32": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:10:28",
+          "n_frames": 618
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part33": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:14:09",
+          "n_frames": 933
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part34": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:19:43",
+          "n_frames": 321
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part35": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:21:38",
+          "n_frames": 3295
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part3": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:41:17",
+          "n_frames": 105
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part4": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:41:55",
+          "n_frames": 259
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part5": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:43:27",
+          "n_frames": 633
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part6": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:47:14",
+          "n_frames": 2755
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part7": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:03:40",
+          "n_frames": 559
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part8": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:07:00",
+          "n_frames": 605
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p1_cam1_downscaled_part9": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:10:37",
+          "n_frames": 170
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part36": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:11:38",
+          "n_frames": 526
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part37": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:14:46",
+          "n_frames": 146
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part38": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:15:38",
+          "n_frames": 1135
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part39": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:22:24",
+          "n_frames": 217
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part40": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:23:42",
+          "n_frames": 856
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part41": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:28:48",
+          "n_frames": 242
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part42": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:30:15",
+          "n_frames": 250
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part43": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:31:44",
+          "n_frames": 121
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part44": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:32:28",
+          "n_frames": 111
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part45": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:33:07",
+          "n_frames": 146
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part46": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:34:00",
+          "n_frames": 527
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part47": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:37:08",
+          "n_frames": 91
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part48": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:37:41",
+          "n_frames": 99
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part49": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:38:16",
+          "n_frames": 1995
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part50": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:50:10",
+          "n_frames": 113
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part51": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:50:51",
+          "n_frames": 729
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part52": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:55:12",
+          "n_frames": 481
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part53": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:58:04",
+          "n_frames": 143
+        }
+      ]
+    },
+    "Cam 1_Cam2_0910_150623_p2_cam1_downscaled_part54": {
+      "cam": "Cam 1",
+      "fps": 2.793972,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T11:58:55",
+          "n_frames": 1550
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part10": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:09:59",
+          "n_frames": 355
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part11": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:12:23",
+          "n_frames": 683
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part12": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:17:00",
+          "n_frames": 341
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part13": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:19:19",
+          "n_frames": 445
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part14": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:22:20",
+          "n_frames": 646
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part15": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:26:42",
+          "n_frames": 634
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part2": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:31:00",
+          "n_frames": 262
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part3": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:32:47",
+          "n_frames": 380
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part5": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:35:21",
+          "n_frames": 269
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part6": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:37:10",
+          "n_frames": 533
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part7": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:40:47",
+          "n_frames": 614
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part8": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:44:57",
+          "n_frames": 289
+        }
+      ]
+    },
+    "Cam 2_Cam3_0910_150623_cam2_downscaled_part9": {
+      "cam": "Cam 2",
+      "fps": 2.460396,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:46:54",
+          "n_frames": 514
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part10": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:15:12",
+          "n_frames": 388
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part11": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:18:33",
+          "n_frames": 623
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part12": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:23:57",
+          "n_frames": 271
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part13": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:26:17",
+          "n_frames": 192
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part14": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:27:57",
+          "n_frames": 113
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part15": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:28:56",
+          "n_frames": 337
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part16": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:31:51",
+          "n_frames": 1274
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part17": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:42:53",
+          "n_frames": 1056
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part18": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:52:01",
+          "n_frames": 494
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part19": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:56:18",
+          "n_frames": 181
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part1": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:57:52",
+          "n_frames": 1122
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part20": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:07:35",
+          "n_frames": 75
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part21": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:08:14",
+          "n_frames": 391
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part22": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:11:37",
+          "n_frames": 238
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part23": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:13:41",
+          "n_frames": 330
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part2": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:16:32",
+          "n_frames": 72
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part3": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:17:10",
+          "n_frames": 889
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part4": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:24:51",
+          "n_frames": 404
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part5": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:28:21",
+          "n_frames": 100
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part6": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:29:13",
+          "n_frames": 421
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part7": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:32:52",
+          "n_frames": 93
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part8": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:33:40",
+          "n_frames": 1068
+        }
+      ]
+    },
+    "Cam 3_Cam4_0910_150623_cam3_downscaled_part9": {
+      "cam": "Cam 3",
+      "fps": 1.924931,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:42:55",
+          "n_frames": 331
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part10": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:13:19",
+          "n_frames": 107
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part11": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:14:44",
+          "n_frames": 107
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part12": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:16:09",
+          "n_frames": 115
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part13": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:17:41",
+          "n_frames": 116
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part14": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:19:14",
+          "n_frames": 181
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part15": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:21:39",
+          "n_frames": 128
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part16": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:23:21",
+          "n_frames": 477
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part17": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:29:42",
+          "n_frames": 245
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part18": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:32:58",
+          "n_frames": 114
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part19": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:34:29",
+          "n_frames": 113
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part1": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:35:59",
+          "n_frames": 165
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part28": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:38:11",
+          "n_frames": 62
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part29": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:39:00",
+          "n_frames": 231
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part30": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:42:05",
+          "n_frames": 88
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part31": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:43:15",
+          "n_frames": 193
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part32": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:45:49",
+          "n_frames": 53
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part33": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:46:32",
+          "n_frames": 251
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part34": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:49:52",
+          "n_frames": 44
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part35": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:50:27",
+          "n_frames": 79
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part36": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:51:30",
+          "n_frames": 56
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part37": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:52:15",
+          "n_frames": 117
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part38": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:53:49",
+          "n_frames": 86
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part39": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:54:57",
+          "n_frames": 62
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part3": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:55:47",
+          "n_frames": 136
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part40": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:57:36",
+          "n_frames": 63
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part41": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:58:26",
+          "n_frames": 79
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part42": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T09:59:29",
+          "n_frames": 91
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part43": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:00:42",
+          "n_frames": 69
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part44": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:01:37",
+          "n_frames": 102
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part45": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:02:58",
+          "n_frames": 109
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part46": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:04:25",
+          "n_frames": 66
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part47": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:05:18",
+          "n_frames": 65
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part48": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:06:10",
+          "n_frames": 70
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part49": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:07:06",
+          "n_frames": 67
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part4": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:07:59",
+          "n_frames": 126
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part50": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:09:40",
+          "n_frames": 66
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part51": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:10:33",
+          "n_frames": 95
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part52": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:11:49",
+          "n_frames": 541
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part53": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:19:01",
+          "n_frames": 174
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part5": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:21:20",
+          "n_frames": 119
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part6": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:22:55",
+          "n_frames": 427
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part7": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:28:36",
+          "n_frames": 329
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part8": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:32:59",
+          "n_frames": 60
+        }
+      ]
+    },
+    "Cam 4_Cam1_0910_150623_cam4_downscaled_part9": {
+      "cam": "Cam 4",
+      "fps": 1.251779,
+      "segments": [
+        {
+          "out_frame_start": 0,
+          "real_start_iso": "2023-06-15T10:33:47",
+          "n_frames": 465
+        }
+      ]
+    }
+  },
+  "session": {
+    "start_iso": "2023-06-15T09:09:59",
+    "end_iso": "2023-06-15T12:08:10"
+  }
+}
