@@ -1,0 +1,36 @@
+﻿==============================================================================
+ LINK DATASET DAN HASIL PENGUJIAN
+==============================================================================
+ Skripsi : Pengenalan Aktivitas Pengunjung Toko Ritel Menggunakan Analisis
+           Spasio-Temporal Pseudo-Depth Image dan GRU Berbasis Kamera Monokular
+ Penulis : Farizalul Irkhami (NIM 2241160106)
+           D4 Jaringan Telekomunikasi Digital, Jurusan Teknik Elektro
+           Politeknik Negeri Malang
+ Repo    : https://github.com/Farizalulirkhami05/skripsi-aktivitas-pengunjung-ritel
+==============================================================================
+
+
+1. DATASET
+------------------------------------------------------------------------------
+Isi : file CSV hasil deteksi, hasil ekstraksi fitur, dan riwayat (history)
+      pelatihan model.
+
+Link:
+https://drive.google.com/drive/folders/17u47-zNVFLbx_gjFwoAYW7yTcGufK7ni?usp=sharing
+
+
+2. HASIL PENGUJIAN VIDEO BARU
+------------------------------------------------------------------------------
+Isi : hasil pengujian pada video baru, berupa klasifikasi aktivitas otomatis
+      (buying, putback, sightseeing) dan pembuatan heatmap aktivitas.
+
+Link:
+https://drive.google.com/drive/folders/1t0VT2dYRPlY9f4agYLsaYcdr6awv93OY?usp=sharing
+
+
+==============================================================================
+ Catatan:
+ - Seluruh folder disimpan di Google Drive karena berukuran besar.
+ - Jika tautan tidak dapat dibuka, pastikan akses folder diatur ke
+   "Anyone with the link" (Siapa saja yang memiliki link).
+==============================================================================
