@@ -4,9 +4,6 @@
 
 ### Analisis Spasio-Temporal *Pseudo-Depth Image* dan GRU Berbasis Kamera Monokular
 
-**Farizalul Irkhami** · NIM 2241160106<br>
-D4 Jaringan Telekomunikasi Digital · Jurusan Teknik Elektro · **Politeknik Negeri Malang**
-
 Skripsi · Pengenalan aktivitas pelanggan (*human activity recognition*) pada toko ritel menggunakan kamera CCTV monokular *top-down*, fusi fitur **RGB + Depth**, dan **BiGRU**.
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -344,18 +341,9 @@ Kode pada repositori ini dirilis di bawah lisensi **MIT** (lihat [LICENSE](LICEN
 - **Ultralytics YOLO**: mengikuti lisensi Ultralytics (AGPL-3.0 untuk penggunaan open-source).
 - **ResNet50** dan **SORT**: mengikuti lisensi masing-masing repositori sumber.
 
-## Ucapan Terima Kasih dan Sitasi
+## Sitasi
 
-Penelitian ini dibangun di atas karya open-source berikut. Terima kasih kepada para penulis dan kontributornya.
-
-| Komponen | Peran dalam penelitian | Sumber |
-|---|---|---|
-| **Depth Anything V2** | Estimasi pseudo-depth dari citra RGB monokular | [DepthAnything/Depth-Anything-V2](https://github.com/DepthAnything/Depth-Anything-V2) |
-| **Ultralytics YOLO11** | Deteksi orang (class person, *top-down view*) | [ultralytics/ultralytics](https://github.com/ultralytics/ultralytics) |
-| **SORT** | Pelacakan objek antar frame | [abewley/sort](https://github.com/abewley/sort) |
-| **ResNet50** | Ekstraksi fitur RGB dan Depth | [pytorch/vision](https://github.com/pytorch/vision) |
-
-Jika repositori ini bermanfaat, mohon sitasi juga karya aslinya:
+Jika repositori ini bermanfaat, mohon sitasi karya Depth Anything V2 yang digunakan:
 
 ```bibtex
 @article{depth_anything_v2,
@@ -364,39 +352,8 @@ Jika repositori ini bermanfaat, mohon sitasi juga karya aslinya:
   journal={arXiv:2406.09414},
   year={2024}
 }
-
-@software{yolo11_ultralytics,
-  author  = {Jocher, Glenn and Qiu, Jing},
-  title   = {Ultralytics YOLO11},
-  version = {11.0.0},
-  year    = {2024},
-  url     = {https://github.com/ultralytics/ultralytics},
-  license = {AGPL-3.0}
-}
-
-@inproceedings{bewley2016sort,
-  title     = {Simple Online and Realtime Tracking},
-  author    = {Bewley, Alex and Ge, Zongyuan and Ott, Lionel and Ramos, Fabio and Upcroft, Ben},
-  booktitle = {IEEE International Conference on Image Processing (ICIP)},
-  year      = {2016}
-}
-
-@inproceedings{he2016resnet,
-  title     = {Deep Residual Learning for Image Recognition},
-  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
-  booktitle = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
-  year      = {2016}
-}
 ```
 
 ## Penulis
 
-| | |
-|---|---|
-| **Nama** | Farizalul Irkhami |
-| **NIM** | 2241160106 |
-| **Program Studi** | D4 Jaringan Telekomunikasi Digital |
-| **Jurusan** | Teknik Elektro |
-| **Institusi** | Politeknik Negeri Malang |
-| **GitHub** | [Farizalulirkhami05](https://github.com/Farizalulirkhami05) |
-| **Dashboard** | [retailactivity.site](https://retailactivity.site/) |
+**Farizalulirkhami05** · [github.com/Farizalulirkhami05](https://github.com/Farizalulirkhami05)
