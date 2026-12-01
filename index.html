@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengenalan Aktivitas Pengunjung Toko Ritel dengan Pseudo-Depth dan BiGRU</title>
+<meta name="description" content="Pengenalan aktivitas pengunjung toko ritel dari kamera CCTV monokular top-down menggunakan fusi fitur RGB + pseudo-depth (Depth Anything V2) dan BiGRU.">
+<meta property="og:title" content="Pengenalan Aktivitas Pengunjung Toko Ritel">
+<meta property="og:description" content="Fusi RGB + pseudo-depth (Depth Anything V2) dan BiGRU dari kamera CCTV monokular top-down.">
+<meta property="og:image" content="assets/komparasi_prediksi_rgb_vs_depth.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--panel:#151b23;--panel2:#1c232d;--line:#30363d;--tx:#e6edf3;--mu:#9198a1;--ac:#4493f8;--buy:#3fb950;--put:#f85149;--see:#58a6ff;--warn:#d29922;
+--sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--side:240px;--top:52px}
+[data-theme=light]{--bg:#fff;--panel:#f6f8fa;--panel2:#eaeef2;--line:#d0d7de;--tx:#1f2328;--mu:#59636e;--ac:#0969da;--buy:#1a7f37;--put:#cf222e;--see:#0969da;--warn:#9a6700}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font:400 16px/1.65 var(--sans);background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
+code,.mono{font-family:var(--mono)}
+code{font-size:.85em;background:var(--panel2);padding:.12em .4em;border-radius:4px}
+::selection{background:var(--ac);color:#fff}
+
+/* topbar */
+.top{position:fixed;inset:0 0 auto 0;height:var(--top);z-index:40;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line);transition:background .3s,border-color .3s}
+.top .path{font:500 .85rem var(--mono);color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .path b{color:var(--tx);font-weight:500}
+.top .sp{flex:1}
+.ib{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--tx);cursor:pointer;transition:background .2s,border-color .2s}
+.ib:hover{background:var(--panel2);border-color:var(--mu)}
+.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+#menu{display:none}
+.prog{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--ac);transform-origin:left;transform:scaleX(0)}
+
+/* layout */
+.side{position:fixed;top:var(--top);bottom:0;left:0;width:var(--side);padding:20px 12px;border-right:1px solid var(--line);background:var(--bg);overflow-y:auto;z-index:30;transition:transform .3s,background .3s}
+.side h6{font:600 .72rem var(--mono);color:var(--mu);padding:0 12px 8px;letter-spacing:.04em}
+.nav{position:relative;display:flex;flex-direction:column}
+.nav a{display:flex;gap:10px;align-items:center;padding:6px 12px;font-size:.9rem;color:var(--mu);border-radius:6px;transition:color .2s,background .2s}
+.nav a:hover{color:var(--tx);background:var(--panel);text-decoration:none}
+.nav a.on{color:var(--tx);background:var(--panel)}
+.nav a i{font:500 .72rem var(--mono);color:var(--mu);width:18px}
+.nav .mk{position:absolute;left:-12px;top:0;width:2px;height:30px;background:var(--ac);border-radius:2px;transition:transform .35s cubic-bezier(.3,.8,.3,1),height .35s}
+.ver{margin:22px 12px 0;padding-top:16px;border-top:1px solid var(--line);font:400 .75rem/1.7 var(--mono);color:var(--mu)}
+main{margin-left:var(--side);padding:calc(var(--top) + 36px) 40px 60px;max-width:calc(var(--side) + 900px)}
+.col{max-width:820px}
+section{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:44px}
+section:first-of-type{border:0;margin-top:0;padding-top:0}
+h1{font:700 clamp(1.9rem,4vw,2.7rem)/1.15 var(--sans);letter-spacing:-.02em}
+h2{font:600 1.65rem/1.25 var(--sans);letter-spacing:-.01em;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+h2 .h{font:500 1rem var(--mono);color:var(--ac)}
+h2::after{content:"";height:1px;flex:1;background:var(--line);transform-origin:left;transform:scaleX(0);transition:transform 1s .2s ease-out}
+.in h2::after,h2.in::after{transform:none}
+h3{font:600 1rem var(--sans);margin-bottom:4px}
+p{color:var(--mu)} p+p{margin-top:12px}
+p strong{color:var(--tx);font-weight:600}
+.lead{color:var(--tx);font-size:1.06rem;margin-bottom:6px}
+
+/* reveal: flat fade only */
+.js .rv{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s ease}
+.js .rv.in{opacity:1;transform:none}
+
+/* badges */
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
+.bd{display:inline-flex;font:500 .75rem var(--mono);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.bd span{padding:2px 8px;background:var(--panel);color:var(--mu)}.bd b{padding:2px 8px;font-weight:500;color:var(--tx);background:var(--panel2)}
+.author{font-size:.95rem;margin-top:10px}.author strong{color:var(--tx)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;font:500 .86rem var(--sans);color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.btn:hover{background:var(--panel2);border-color:var(--mu);text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p:hover{filter:brightness(1.1);background:var(--ac)}
+.btn svg{width:15px;height:15px;fill:currentColor}
+
+/* terminal / code window */
+.win{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden;margin-top:22px}
+.win .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font:500 .76rem var(--mono);color:var(--mu)}
+.win .dots{display:flex;gap:6px}.win .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.win .bar .sp{flex:1}
+.win pre{padding:14px 16px;font:400 .83rem/1.75 var(--mono);color:var(--tx);overflow-x:auto;min-height:3em}
+.k{color:var(--ac)}.s{color:var(--buy)}.c{color:var(--mu)}.n{color:var(--warn)}.e{color:var(--put)}
+.cur::after{content:"";display:inline-block;width:8px;height:1em;background:var(--tx);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.cp{font:500 .72rem var(--mono);color:var(--mu);background:none;border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer;transition:color .2s,border-color .2s}
+.cp:hover{color:var(--tx);border-color:var(--mu)}
+
+/* compare slider */
+.cmp{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:ew-resize;user-select:none;touch-action:pan-y;background:#000;margin-top:22px}
+.cmp img{width:100%;pointer-events:none}
+.cmp .over{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+.cmp .ln{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;transform:translateX(-1px)}
+.cmp .kn{position:absolute;top:50%;left:50%;width:36px;height:36px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;color:#111;display:grid;place-items:center;font:600 .8rem var(--mono);box-shadow:0 0 0 4px rgba(255,255,255,.25);animation:ring 2.4s ease-out infinite}
+@keyframes ring{70%{box-shadow:0 0 0 12px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.cmp .tg{position:absolute;bottom:10px;padding:3px 10px;font:500 .74rem var(--mono);background:rgba(0,0,0,.72);color:#fff;border-radius:4px}
+.cmp .tg.l{left:10px}.cmp .tg.r{right:10px}
+.cap{font:400 .82rem var(--mono);color:var(--mu);margin-top:8px}
+
+/* grids & cards */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:18px;transition:border-color .25s,background .25s}
+.card:hover{border-color:var(--mu)}
+.card .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;animation:pl 2.4s ease-out infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 currentColor}70%,100%{box-shadow:0 0 0 7px transparent}}
+.card p{font-size:.92rem}
+
+/* key-value table */
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+.kv th,.kv td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.kv th{font:500 .84rem var(--mono);color:var(--mu);width:34%;white-space:nowrap}
+.kv tr:last-child th,.kv tr:last-child td{border:0}
+.kv tr{transition:background .2s}.kv tr:hover{background:var(--panel2)}
+.tw{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow-x:auto;margin-top:20px}
+.cmpt th,.cmpt td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--mu)}
+.cmpt thead th{color:var(--tx);font-weight:600}.cmpt tbody th{color:var(--tx);font-weight:500;width:22%}
+.cmpt tr:last-child>*{border:0}
+
+/* big metric */
+.metric{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-top:22px;padding:16px 20px;border:1px solid var(--line);border-left:3px solid var(--buy);border-radius:8px;background:var(--panel)}
+.metric .v{font:600 2.6rem/1 var(--mono);letter-spacing:-.03em;color:var(--buy);font-variant-numeric:tabular-nums}
+.metric span:last-child{font-size:.92rem;color:var(--mu);max-width:36ch}
+
+/* pipeline job list */
+.job{margin-top:22px;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
+.job .hd{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);font:500 .82rem var(--mono);color:var(--mu)}
+.job .hd .sp{flex:1}
+.job .st{font-weight:600}.job .st.ok{color:var(--buy)}
+.job ol{list-style:none}
+.job li{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);opacity:.45;transition:opacity .4s,background .4s}
+.job li:last-child{border:0}
+.job li.run,.job li.ok{opacity:1}.job li.run{background:var(--panel2)}
+.job .ico{width:20px;height:20px;margin-top:2px;border:2px solid var(--line);border-radius:50%;position:relative;transition:border-color .3s,background .3s}
+.job li.run .ico{border-color:var(--line) var(--line) var(--line) var(--ac);border-top-color:var(--ac);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.job li.ok .ico{background:var(--buy);border-color:var(--buy)}
+.job li.ok .ico::after{content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;transform:rotate(45deg) scale(.4)}}
+.job li p{font-size:.88rem;margin-top:1px}
+.job li strong{font-weight:600;font-size:.95rem}
+.job .pbar{height:2px;background:var(--ac);transform-origin:left;transform:scaleX(0);transition:transform .5s ease}
+
+/* tabs */
+.tabs{display:flex;gap:2px;margin:26px 0 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{font:500 .88rem var(--sans);padding:8px 14px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--mu);cursor:pointer;transition:color .2s,border-color .2s}
+.tabs button:hover{color:var(--tx)}.tabs button[aria-selected=true]{color:var(--tx);border-color:var(--ac)}
+.pn[hidden]{display:none}.pn{animation:fi .4s ease}
+@keyframes fi{from{opacity:0}}
+figure{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+figure img{background:#fff;width:100%;cursor:zoom-in}
+figcaption{padding:10px 14px;font-size:.86rem;color:var(--mu);border-top:1px solid var(--line)}
+figcaption strong{color:var(--tx)}
+
+/* bars */
+.leg{display:flex;gap:18px;font:500 .78rem var(--mono);color:var(--mu);margin:20px 0 10px;flex-wrap:wrap}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+.l1::before{background:#d29922}.l2::before{background:var(--buy)}
+.bars{padding:18px 20px;display:grid;gap:16px}
+.br{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center}
+.br .nm{font:500 .85rem var(--mono)}
+.br.tot{padding-top:14px;border-top:1px dashed var(--line)}.br.tot .nm{color:var(--buy)}
+.pair{display:grid;gap:5px}
+.b{display:grid;grid-template-columns:1fr 52px;gap:10px;align-items:center;font:500 .8rem var(--mono);font-variant-numeric:tabular-nums}
+.b .t{height:10px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.b i{display:block;height:100%;width:0;border-radius:3px;transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+.in .b i{width:var(--w)}
+.b.r i{background:#d29922}.b.f i{background:var(--buy)}
+
+/* confusion matrix */
+.cm h3{font-size:.95rem}.cm .m{font:400 .78rem var(--mono);color:var(--mu);margin-bottom:12px}
+.cm table{border-collapse:separate;border-spacing:4px;table-layout:fixed}
+.cm th{font:500 .7rem var(--mono);color:var(--mu);padding:3px;text-align:center}
+.cm th.rw{text-align:right;padding-right:8px;width:84px}
+.cm td{text-align:center;font:600 .95rem var(--mono);padding:14px 0;border-radius:4px;border:1px solid var(--line);transition:transform .2s,background .6s}
+.cm td:hover{transform:scale(1.06)}
+.cm .ax{font:400 .72rem var(--mono);color:var(--mu);margin-top:8px}
+
+.share{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--panel2);margin:14px 0 8px}
+.share span{display:block;transform-origin:left;transform:scaleX(0);transition:transform 1.3s cubic-bezier(.2,.8,.2,1)}
+.in .share span{transform:none}
+.sk div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font:500 .84rem var(--mono)}
+.sk div:last-child{border:0}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px;font:500 .8rem var(--mono)}
+.cams span::before{content:"";display:inline-block;width:12px;height:9px;border:2px solid currentColor;border-radius:2px;margin-right:7px}
+.hm{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.note{margin-top:20px;padding:14px 18px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;background:var(--panel);font-size:.92rem}
+.note b{color:var(--warn);font:600 .82rem var(--mono);margin-right:6px}
+.feat{list-style:none;margin-top:14px}
+.feat li{padding:9px 0;border-bottom:1px solid var(--line);font-size:.92rem;color:var(--mu)}.feat li strong{color:var(--tx);font-weight:600}
+.dl{display:block;transition:opacity .2s}.dl:hover{opacity:.9}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:none;place-items:center;padding:24px;cursor:zoom-out}
+.lb.on{display:grid;animation:fi .25s}
+.lb img{max-height:90vh;max-width:min(1400px,94vw);border-radius:6px;background:#fff;animation:zi .3s ease}
+@keyframes zi{from{transform:scale(.96);opacity:0}}
+footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font:400 .8rem/1.7 var(--mono);color:var(--mu);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media(max-width:960px){
+  #menu{display:inline-grid}.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+  main{margin-left:0;padding:calc(var(--top) + 24px) 18px 50px}
+  .g2,.g3,.hm{grid-template-columns:1fr}.br{grid-template-columns:1fr;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}.b i{width:var(--w)}.share span{transform:none}h2::after{transform:none}}
+</style>
+<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+
+<header class="top">
+  <button class="ib" id="menu" aria-label="Buka navigasi"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+  <div class="path">farizalulirkhami05 / <b>skripsi-aktivitas-pengunjung-ritel</b></div>
+  <div class="sp"></div>
+  <button class="ib" id="theme" aria-label="Ganti tema"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9L13 13M13 3l-1.1 1.1M4.1 11.9L3 13"/></svg></button>
+  <a class="ib" href="https://github.com/Farizalulirkhami05/skripsi-aktivitas-pengunjung-ritel" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  <div class="prog" id="prog"></div>
+</header>
+
+<aside class="side" id="side">
+  <h6>DAFTAR ISI</h6>
+  <nav class="nav" id="nav" aria-label="Navigasi bagian">
+    <span class="mk" id="mk"></span>
+    <a href="#ringkasan"><i>01</i>Ringkasan</a>
+    <a href="#pipeline"><i>02</i>Pipeline</a>
+    <a href="#depth"><i>03</i>RGB vs Depth</a>
+    <a href="#hasil"><i>04</i>Hasil</a>
+    <a href="#heatmap"><i>05</i>Heatmap</a>
+    <a href="#dashboard"><i>06</i>Dashboard</a>
+    <a href="#sitasi"><i>07</i>Sitasi</a>
+  </nav>
+  <div class="ver">Skripsi 2026<br>Politeknik Negeri Malang<br>Lisensi kode: MIT</div>
+</aside>
+
+<main><div class="col">
+
+<section id="top">
+  <h1>Pengenalan Aktivitas Pengunjung Toko Ritel</h1>
+  <p class="lead" style="margin-top:10px">Analisis spasio-temporal pseudo-depth image dan GRU berbasis kamera monokular.</p>
+  <div class="badges">
+    <span class="bd"><span>detector</span><b>YOLOv11m</b></span>
+    <span class="bd"><span>depth</span><b>Depth Anything V2</b></span>
+    <span class="bd"><span>classifier</span><b>BiGRU + Attention</b></span>
+    <span class="bd"><span>test acc</span><b id="b-acc">79,71%</b></span>
+  </div>
+  <p class="author"><strong>Farizalul Irkhami</strong><br>D4 Jaringan Telekomunikasi Digital, Jurusan Teknik Elektro, Politeknik Negeri Malang</p>
+  <div class="btns">
+    <a class="btn p" href="https://github.com/Farizalulirkhami05/skripsi-aktivitas-pengunjung-ritel" target="_blank" rel="noopener"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Kode di GitHub</a>
+    <a class="btn" href="https://colab.research.google.com/drive/1BrLsQFV941JPnKKJH99LlCFCM_gic6bC" target="_blank" rel="noopener">Buka di Colab</a>
+    <a class="btn" href="https://retailactivity.site/" target="_blank" rel="noopener">Dashboard langsung</a>
+    <a class="btn" href="https://drive.google.com/drive/folders/1aE8SEWCm2HyLI_Ec1R5i9xyFlowqgwVS?usp=sharing" target="_blank" rel="noopener">Dataset video</a>
+    <a class="btn" href="https://drive.google.com/drive/folders/17u47-zNVFLbx_gjFwoAYW7yTcGufK7ni?usp=sharing" target="_blank" rel="noopener">Bobot model</a>
+  </div>
+
+  <div class="win" id="term">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>inference.log</span><span class="sp"></span><button class="cp" id="replay" type="button">ulangi</button></div>
+    <pre id="termOut" class="cur" aria-live="off"></pre>
+  </div>
+
+  <div class="cmp" id="compare" tabindex="0" role="slider" aria-label="Geser untuk membandingkan RGB View dan Depth View" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+    <img src="assets/predict_depth_overlay.png" alt="Depth View: ROI pengunjung dengan overlay pseudo-depth Depth Anything V2" width="1917" height="1078">
+    <div class="over"><img src="assets/predict_rgb_overlay.png" alt="RGB View: prediksi aktivitas pada citra RGB asli" width="1917" height="1078"></div>
+    <span class="tg l">RGB</span><span class="tg r">Depth</span>
+    <div class="ln" aria-hidden="true"></div><div class="kn" aria-hidden="true">&lt;&gt;</div>
+  </div>
+  <p class="cap">Camera 01, track ID 27, klip 50 frame. Geser garis putih, atau fokuskan lalu tekan panah kiri/kanan. Merah = dekat ke kamera, biru = jauh.</p>
+</section>
+
+<section id="ringkasan">
+  <h2 class="rv"><span class="h">#</span>Ringkasan</h2>
+  <div class="rv">
+    <p class="lead">Kamera biasa, ditambah persepsi kedalaman.</p>
+    <p>CCTV toko umumnya kamera monokular tanpa sensor kedalaman. Penelitian ini memperkirakan kedalaman dari citra RGB dengan Depth Anything V2, lalu memakainya bersama fitur RGB untuk mengenali apa yang dilakukan pengunjung di depan rak.</p>
+    <p>Setiap orang dideteksi dan dilacak antar frame, kemudian ROI-nya diproses oleh dua cabang ResNet50: satu untuk citra RGB, satu untuk peta pseudo-depth. Kedua vektor digabung per frame, dan urutan 50 frame (2 detik) diklasifikasikan oleh BiGRU dengan attention. Hasilnya dipetakan ke denah toko sebagai heatmap aktivitas.</p>
+  </div>
+  <div class="metric rv"><span class="v" id="counter" data-to="79.71">79,71%</span><span>akurasi uji dengan fusi RGB + Depth, naik dari 76,09% bila hanya memakai RGB</span></div>
+
+  <div class="g2">
+    <div class="tw rv" style="margin:0"><table class="kv">
+      <tr><th>input</th><td>CCTV top-down, 4 kamera</td></tr>
+      <tr><th>clip</th><td>2 detik, 50 frame</td></tr>
+      <tr><th>detector</th><td>YOLOv11m + SORT ReID</td></tr>
+      <tr><th>rgb_feat</th><td>ResNet50, 2048-D</td></tr>
+      <tr><th>depth_feat</th><td>Depth Anything V2 Large + ResNet50, 2048-D</td></tr>
+      <tr><th>fusion</th><td>Konkatenasi 4096-D per frame</td></tr>
+      <tr><th>test_set</th><td>138 klip</td></tr>
+    </table></div>
+    <div class="win rv" style="margin:0">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>model.yaml</span><span class="sp"></span><button class="cp" data-copy="#cfg" type="button">salin</button></div>
+<pre id="cfg"><span class="k">model</span>: BiGRU + Attention
+<span class="k">input</span>: [<span class="n">50</span>, <span class="n">4096</span>]
+<span class="k">hidden</span>: <span class="n">128</span>   <span class="c"># per arah</span>
+<span class="k">bidirectional</span>: <span class="n">true</span>
+<span class="k">norm</span>: LayerNorm   <span class="c"># internal</span>
+<span class="k">classes</span>:
+  - <span class="s">buyingproduct</span>
+  - <span class="s">putback</span>
+  - <span class="s">sightseeing</span></pre>
+    </div>
+  </div>
+
+  <div class="g3">
+    <article class="card rv"><h3><span class="sw" style="background:var(--buy);color:var(--buy)"></span>buyingproduct</h3><p>Pengunjung mengambil produk dari rak untuk dibeli.</p></article>
+    <article class="card rv"><h3><span class="sw" style="background:var(--put);color:var(--put)"></span>putback</h3><p>Pengunjung mengembalikan produk yang sudah diambil ke rak.</p></article>
+    <article class="card rv"><h3><span class="sw" style="background:var(--see);color:var(--see)"></span>sightseeing</h3><p>Pengunjung hanya melihat-lihat tanpa menyentuh produk.</p></article>
+  </div>
+</section>
+
+<section id="pipeline">
+  <h2 class="rv"><span class="h">#</span>Pipeline</h2>
+  <p class="lead rv">Dari rekaman CCTV ke heatmap, dalam sembilan tahap berurutan.</p>
+  <div class="job rv" id="job">
+    <div class="hd"><span>pipeline / run</span><span class="sp"></span><span class="st" id="jst">menunggu</span><button class="cp" id="rerun" type="button">jalankan ulang</button></div>
+    <div class="pbar" id="jbar"></div>
+    <ol>
+      <li><span class="ico"></span><div><strong>Potong video</strong><p>Rekaman mp4 dari NVR dipotong menjadi klip 2 detik (50 frame).</p></div></li>
+      <li><span class="ico"></span><div><strong>Deteksi dan lacak</strong><p>YOLOv11m (kelas person, sudut top-down) dan SORT ReID memberi ROI tiap orang per frame.</p></div></li>
+      <li><span class="ico"></span><div><strong>Isi deteksi hilang</strong><p>Interpolasi linier menutup frame yang terlewat oleh detektor.</p></div></li>
+      <li><span class="ico"></span><div><strong>Ekstraksi fitur paralel</strong><p>ResNet50 pada ROI RGB, dan ResNet50 pada peta Depth Anything V2. Masing-masing 2048-D.</p></div></li>
+      <li><span class="ico"></span><div><strong>Fusi fitur</strong><p>Kedua vektor digabung menjadi 4096-D dan disusun menjadi matriks 50 × 4096.</p></div></li>
+      <li><span class="ico"></span><div><strong>Klasifikasi BiGRU</strong><p>GRU maju dan mundur (2 × 128), attention, fully connected, lalu softmax 3 kelas.</p></div></li>
+      <li><span class="ico"></span><div><strong>Pasangkan centroid</strong><p>Setiap prediksi dipasangkan dengan centroid bounding box orang tersebut.</p></div></li>
+      <li><span class="ico"></span><div><strong>Petakan ke denah</strong><p>Koordinat centroid dari Cam 1–4 dikonversi ke koordinat denah toko.</p></div></li>
+      <li><span class="ico"></span><div><strong>Heatmap KDE</strong><p>Kepadatan titik per kelas divisualisasikan pada denah skala 1:100.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Diagram pipeline">
+    <button role="tab" aria-selected="true" aria-controls="p-all" id="t-all">Sistem keseluruhan</button>
+    <button role="tab" aria-selected="false" aria-controls="p-ds" id="t-ds" tabindex="-1">Pembuatan dataset</button>
+  </div>
+  <div class="pn" id="p-all" role="tabpanel" aria-labelledby="t-all"><figure><img src="assets/pipeline_all.png" alt="Diagram pipeline keseluruhan: input, process, output" loading="lazy"><figcaption>Input video aktivitas dari NVR, proses deteksi, ekstraksi fitur paralel, dan BiGRU, keluaran heatmap aktivitas pada denah.</figcaption></figure></div>
+  <div class="pn" id="p-ds" role="tabpanel" aria-labelledby="t-ds" hidden><figure><img src="assets/pipeline_dataset.png" alt="Diagram pembuatan dataset dan ekstraksi fitur paralel" loading="lazy"><figcaption>Video di-downscale, dipotong 2 detik, dideteksi, dikoreksi dan diinterpolasi, lalu ROI dipotong dan diekstraksi oleh cabang RGB dan Depth.</figcaption></figure></div>
+</section>
+
+<section id="depth">
+  <h2 class="rv"><span class="h">#</span>RGB vs Depth</h2>
+  <p class="lead rv">Peta kedalaman menghilangkan warna dan tekstur, tetapi memperlihatkan bentuk tubuh dan seberapa jauh tangan menjangkau rak.</p>
+  <figure class="rv" style="margin-top:20px"><img src="assets/roi_depth_analysis.png" alt="Analisis depth ROI: citra asli, depth map, depth heatmap, distribusi kedalaman, dan statistik" loading="lazy"><figcaption>Satu ROI dari <code>buyingproduct(01)</code>, frame 2, track 1: citra asli, peta kedalaman, depth heatmap, distribusi nilai, dan statistik.</figcaption></figure>
+  <div class="tw rv"><table class="cmpt">
+    <thead><tr><th></th><th>RGB View</th><th>Depth View</th></tr></thead>
+    <tbody>
+      <tr><th>Yang terlihat</th><td>Warna pakaian, tekstur, produk di rak</td><td>Bentuk tubuh dan jarak relatif ke kamera</td></tr>
+      <tr><th>Kelemahan</th><td>Peka terhadap pencahayaan dan warna yang mirip latar</td><td>Detail warna dan tekstur hilang</td></tr>
+      <tr><th>Cabang model</th><td>ResNet50, 2048-D</td><td>Depth Anything V2 Large, lalu ResNet50, 2048-D</td></tr>
+      <tr><th>Membantu untuk</th><td>Memastikan deteksi dan konteks rak</td><td>Membedakan tangan yang menjangkau rak dari tubuh yang hanya lewat</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="hasil">
+  <h2 class="rv"><span class="h">#</span>Hasil</h2>
+  <p class="lead rv">Fusi RGB + Depth memperbaiki semua kelas.</p>
+  <p class="rv">Dua model dengan arsitektur sama (BiGRU + Attention, LayerNorm internal) dilatih dengan fitur berbeda dan diuji pada 138 klip: 50 buying, 34 putback, 54 sightseeing.</p>
+  <div class="leg"><span class="l1">RGB saja (2048-D)</span><span class="l2">RGB + Depth (4096-D)</span></div>
+  <div class="tw bars rv" id="bars" style="margin-top:0"></div>
+  <div class="g2">
+    <div class="card cm rv" id="cm-fus"></div>
+    <div class="card cm rv" id="cm-rgb"></div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Kurva pelatihan">
+    <button role="tab" aria-selected="true" aria-controls="p-tf" id="t-tf">Pelatihan, RGB + Depth</button>
+    <button role="tab" aria-selected="false" aria-controls="p-tr" id="t-tr" tabindex="-1">Pelatihan, RGB saja</button>
+  </div>
+  <div class="pn" id="p-tf" role="tabpanel" aria-labelledby="t-tf"><figure><img src="assets/training_bigru_fused_4096d.png" alt="Loss, akurasi, confusion matrix, akurasi per kelas, dan distribusi confidence model fusi 4096-D" loading="lazy"></figure></div>
+  <div class="pn" id="p-tr" role="tabpanel" aria-labelledby="t-tr" hidden><figure><img src="assets/training_bigru_rgb_2048d.png" alt="Loss, akurasi, confusion matrix, akurasi per kelas, dan distribusi confidence model RGB 2048-D" loading="lazy"></figure></div>
+  <p class="note rv"><b>CATATAN</b>Buying dan putback masih sering tertukar karena gerakan tangannya mirip: sama-sama menjangkau rak. Data uji relatif kecil, sehingga selisih 3,62 poin setara 5 klip (105 menjadi 110 benar). Pada kedua model, akurasi latih lebih tinggi daripada validasi, menandakan adanya gap generalisasi.</p>
+</section>
+
+<section id="heatmap">
+  <h2 class="rv"><span class="h">#</span>Heatmap</h2>
+  <p class="lead rv">Di mana aktivitas terjadi.</p>
+  <p class="rv">Prediksi dari empat kamera dipetakan ke denah toko melalui centroid bounding box. Warna yang lebih hangat berarti aktivitas lebih padat.</p>
+  <div class="tabs" role="tablist" aria-label="Pilih kelas aktivitas">
+    <button role="tab" aria-selected="true" aria-controls="p-hb" id="t-hb">buying</button>
+    <button role="tab" aria-selected="false" aria-controls="p-hp" id="t-hp" tabindex="-1">putback</button>
+    <button role="tab" aria-selected="false" aria-controls="p-hs" id="t-hs" tabindex="-1">sightseeing</button>
+  </div>
+  <div class="hm">
+    <div>
+      <div class="pn" id="p-hb" role="tabpanel" aria-labelledby="t-hb"><figure><img src="assets/heatmap_buying.png" alt="Heatmap buying product pada denah toko, kamera 1 sampai 4" loading="lazy"><figcaption><strong>19.863 titik.</strong> Terpusat di area rak Cam 1, 2, dan 3, serta memanjang di lorong sisi kiri (Cam 4).</figcaption></figure></div>
+      <div class="pn" id="p-hp" role="tabpanel" aria-labelledby="t-hp" hidden><figure><img src="assets/heatmap_putback.png" alt="Heatmap put back pada denah toko, kamera 1 sampai 4" loading="lazy"><figcaption><strong>7.613 titik.</strong> Lebih jarang dan mengelompok: tengah Cam 1, rak atas Cam 2, sedikit di Cam 3 dan Cam 4.</figcaption></figure></div>
+      <div class="pn" id="p-hs" role="tabpanel" aria-labelledby="t-hs" hidden><figure><img src="assets/heatmap_sightseeing.png" alt="Heatmap sightseeing pada denah toko, kamera 1 sampai 4" loading="lazy"><figcaption><strong>37.631 titik.</strong> Paling tersebar, mencakup hampir seluruh area rak Cam 1–3 dan lorong Cam 4.</figcaption></figure></div>
+    </div>
+    <div class="card rv">
+      <h3>Proporsi titik terdeteksi</h3>
+      <p style="font-size:.88rem">65.107 titik dari rekaman 15 Juni 2023, pukul 09.09–12.08.</p>
+      <div class="share" role="img" aria-label="Buying 30,5 persen, putback 11,7 persen, sightseeing 57,8 persen"><span style="width:30.5%;background:var(--buy)"></span><span style="width:11.7%;background:var(--put)"></span><span style="width:57.8%;background:var(--see)"></span></div>
+      <div class="sk">
+        <div><span style="color:var(--buy)">buying</span><b>19.863 (30,5%)</b></div>
+        <div><span style="color:var(--put)">putback</span><b>7.613 (11,7%)</b></div>
+        <div><span style="color:var(--see)">sightseeing</span><b>37.631 (57,8%)</b></div>
+      </div>
+      <h3 style="margin-top:18px">Area kamera pada denah</h3>
+      <div class="cams"><span style="color:#f85149">Cam 1</span><span style="color:#3fb950">Cam 2</span><span style="color:#58a6ff">Cam 3</span><span style="color:#d29922">Cam 4, lorong kiri</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="dashboard">
+  <h2 class="rv"><span class="h">#</span>Dashboard</h2>
+  <p class="lead rv">Untuk pemilik toko: pilih rentang tanggal dan jam, lalu buat ulang heatmap ketiga kelas untuk periode itu.</p>
+  <div class="g2">
+    <a class="dl rv" href="https://retailactivity.site/" target="_blank" rel="noopener" aria-label="Buka dashboard Retail Activity Analytics"><figure><img src="assets/dashboard_web.png" alt="Tangkapan layar dashboard Retail Activity Analytics" loading="lazy" style="cursor:pointer"></figure></a>
+    <div class="rv">
+      <ul class="feat" style="margin-top:0">
+        <li><strong>Filter waktu</strong> mulai dan selesai, atau satu klik untuk seluruh data</li>
+        <li><strong>Tiga heatmap KDE</strong> pada denah toko, dengan jumlah titik per kelas</li>
+        <li><strong>Status sistem</strong>: online, model, perangkat, dan rentang data</li>
+        <li><strong>Tema</strong> normal, terang, dan gelap</li>
+        <li><strong>Server</strong> VPS Ubuntu dengan Gunicorn, diakses lewat Cloudflare Tunnel</li>
+      </ul>
+      <div class="btns"><a class="btn p" href="https://retailactivity.site/" target="_blank" rel="noopener">Buka retailactivity.site</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="sitasi">
+  <h2 class="rv"><span class="h">#</span>Sitasi</h2>
+  <div class="win rv">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>citation.bib</span><span class="sp"></span><button class="cp" data-copy="#bib" type="button">salin</button></div>
+<pre id="bib">@thesis{irkhami2026retail,
+  title  = {Pengenalan Aktivitas Pengunjung Toko Ritel: Analisis Spasio-Temporal
+            Pseudo-Depth Image dan GRU Berbasis Kamera Monokular},
+  author = {Irkhami, Farizalul},
+  school = {Politeknik Negeri Malang},
+  type   = {Skripsi},
+  year   = {2026}
+}</pre>
+  </div>
+  <p class="rv" style="margin-top:18px;font-size:.9rem">Dibangun di atas <a href="https://github.com/DepthAnything/Depth-Anything-V2" target="_blank" rel="noopener">Depth Anything V2</a>, <a href="https://github.com/ultralytics/ultralytics" target="_blank" rel="noopener">Ultralytics YOLO11</a>, <a href="https://github.com/abewley/sort" target="_blank" rel="noopener">SORT</a>, dan <a href="https://github.com/pytorch/vision" target="_blank" rel="noopener">torchvision ResNet50</a>. Model Depth Anything V2 Large berlisensi CC-BY-NC-4.0, sehingga penggunaannya terbatas untuk keperluan non-komersial.</p>
+</section>
+
+<footer><span>© 2026 Farizalul Irkhami, Politeknik Negeri Malang</span><span>Kode dirilis dengan lisensi MIT</span></footer>
+</div></main>
+
+<div class="lb" id="lb" role="dialog" aria-label="Pratinjau gambar"><img alt=""></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* tema */
+$('#theme').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};
+/* menu mobile */
+$('#menu').onclick=()=>$('#side').classList.toggle('open');
+$('#side').addEventListener('click',e=>{if(e.target.closest('a'))$('#side').classList.remove('open')});
+
+/* progress scroll */
+addEventListener('scroll',()=>{const h=document.documentElement;$('#prog').style.transform='scaleX('+(scrollY/(h.scrollHeight-innerHeight||1))+')'},{passive:true});
+
+/* scroll reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);if(e.target.contains($('#counter')))count()}}),{threshold:.12,rootMargin:'0px 0px -5% 0px'});
+$$('.rv').forEach(el=>io.observe(el));
+
+/* counter */
+function count(){if(RM)return;const c=$('#counter'),to=+c.dataset.to,t0=performance.now();
+  (function s(t){const k=Math.min(1,(t-t0)/1600),e=1-Math.pow(1-k,4);c.textContent=(to*e).toFixed(2).replace('.',',')+'%';if(k<1)requestAnimationFrame(s)})(t0)}
+
+/* scrollspy + marker */
+(function(){const L=$$('#nav a'),mk=$('#mk');
+  function on(a){L.forEach(x=>x.classList.toggle('on',x===a));mk.style.transform='translateY('+a.offsetTop+'px)';mk.style.height=a.offsetHeight+'px'}
+  on(L[0]);
+  const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const a=L.find(x=>x.getAttribute('href')==='#'+e.target.id);if(a)on(a)}}),{rootMargin:'-30% 0px -60% 0px'});
+  L.forEach(a=>{const s=document.getElementById(a.getAttribute('href').slice(1));if(s)o.observe(s)});
+})();
+
+/* terminal typing */
+const LINES=[
+ '<span class="c">$</span> run_inference <span class="k">--camera</span> 01 <span class="k">--track</span> 27',
+ '<span class="c">[detect]</span> YOLOv11m + SORT ReID  <span class="c">→</span> 1 person',
+ '<span class="c">[depth ]</span> Depth Anything V2 Large  <span class="c">→</span> ROI 2048-D',
+ '<span class="c">[fuse  ]</span> rgb(<span class="n">2048</span>) + depth(<span class="n">2048</span>)  <span class="c">→</span> <span class="n">50</span> × <span class="n">4096</span>',
+ '<span class="c">[bigru ]</span> softmax  buying=<span class="n">0.67</span>  putback=<span class="n">0.26</span>  sightseeing=<span class="n">0.08</span>',
+ '<span class="s">✓ ID:27 → buyingproduct (67%)</span>'];
+let tk=0;
+async function typeTerm(){const out=$('#termOut'),my=++tk;out.innerHTML='';out.classList.add('cur');
+  const strip=h=>h.replace(/<[^>]+>/g,'');
+  for(const L of LINES){
+    if(RM){out.innerHTML+=L+'\n';continue}
+    const ln=document.createElement('span');out.appendChild(ln);out.appendChild(document.createTextNode('\n'));
+    const plain=strip(L);let i=0;
+    while(i<plain.length){if(my!==tk)return;i+=2;
+      /* tampilkan HTML berwarna secara progresif: potong berdasarkan jumlah karakter teks */
+      let cnt=0,html='',tag=false;for(const ch of L){if(ch==='<')tag=true;if(!tag){if(cnt>=i)break;cnt++}html+=ch;if(ch==='>')tag=false}
+      ln.innerHTML=html;await new Promise(r=>setTimeout(r,14))}
+    ln.innerHTML=L;await new Promise(r=>setTimeout(r,260));
+  }
+}
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){typeTerm();o.disconnect()}},{threshold:.4}).observe($('#term'));
+$('#replay').onclick=typeTerm;
+
+/* slider */
+(function(){const box=$('#compare'),over=box.querySelector('.over'),ln=box.querySelector('.ln'),kn=box.querySelector('.kn');let pos=50,drag=false,stop=false;
+  function set(p){pos=Math.max(0,Math.min(100,p));over.style.clipPath='inset(0 '+(100-pos)+'% 0 0)';ln.style.left=kn.style.left=pos+'%';box.setAttribute('aria-valuenow',Math.round(pos))}
+  function fx(x){const r=box.getBoundingClientRect();set((x-r.left)/r.width*100)}
+  box.addEventListener('pointerdown',e=>{stop=drag=true;box.setPointerCapture(e.pointerId);fx(e.clientX)});
+  box.addEventListener('pointermove',e=>{if(drag)fx(e.clientX)});
+  ['pointerup','pointercancel'].forEach(t=>box.addEventListener(t,()=>drag=false));
+  box.addEventListener('keydown',e=>{stop=true;if(e.key==='ArrowLeft'){set(pos-5);e.preventDefault()}if(e.key==='ArrowRight'){set(pos+5);e.preventDefault()}});
+  if(!RM)new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();let t0=null;
+    (function sw(ts){if(stop)return;if(!t0)t0=ts;const k=(ts-t0)/2800;if(k<1){set(50+Math.sin(k*Math.PI*2)*30*(1-k));requestAnimationFrame(sw)}else set(50)})(performance.now())},{threshold:.6}).observe(box);
+})();
+
+/* pipeline job */
+let jk=0;
+async function runJob(){const my=++jk,li=$$('#job li'),st=$('#jst'),bar=$('#jbar');
+  li.forEach(x=>x.className='');bar.style.transform='scaleX(0)';st.textContent='berjalan';st.className='st';
+  for(let i=0;i<li.length;i++){if(my!==jk)return;li[i].classList.add('run');li[i].scrollIntoView?.({block:'nearest'});
+    await new Promise(r=>setTimeout(r,RM?0:750));if(my!==jk)return;
+    li[i].className='ok';bar.style.transform='scaleX('+(i+1)/li.length+')'}
+  st.textContent='selesai';st.className='st ok'}
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){runJob();o.disconnect()}},{threshold:.3}).observe($('#job'));
+$('#rerun').onclick=runJob;
+
+/* tabs */
+$$('[role=tablist]').forEach(list=>{const tabs=[...list.querySelectorAll('[role=tab]')];
+  function pick(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});t.focus()}
+  tabs.forEach((t,i)=>{t.onclick=()=>pick(t);t.onkeydown=e=>{if(e.key==='ArrowRight')pick(tabs[(i+1)%tabs.length]);if(e.key==='ArrowLeft')pick(tabs[(i-1+tabs.length)%tabs.length])}})});
+
+/* data hasil */
+const fmt=v=>v.toFixed(3).replace('.',',');
+const rows=[['buying',.660,.680],['putback',.676,.706],['sightseeing',.907,.963],['akurasi_total',.7609,.7971]];
+$('#bars').innerHTML=rows.map((r,i)=>`<div class="br${i===3?' tot':''}"><span class="nm">${r[0]}</span><div class="pair" role="img" aria-label="${r[0]}: RGB ${fmt(r[1])}, RGB + Depth ${fmt(r[2])}"><div class="b r"><span class="t"><i style="--w:${r[1]*100}%"></i></span>${fmt(r[1])}</div><div class="b f"><span class="t"><i style="--w:${r[2]*100}%"></i></span>${fmt(r[2])}</div></div></div>`).join('');
+const lab=['buying','putback','sightseeing'],tint=['63,185,80','248,81,73','88,166,255'];
+function cm(id,title,acc,f1,m){let h=`<h3>${title}</h3><p class="m">acc ${acc} · macro-F1 ${f1}</p><table><thead><tr><th></th>${lab.map(l=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>`;
+  m.forEach((row,i)=>{const tot=row.reduce((a,b)=>a+b,0);h+=`<tr><th scope="row" class="rw">${lab[i]}</th>`+row.map((v,j)=>{const a=v/tot,bg=i===j?`rgba(${tint[i]},${.2+a*.6})`:`rgba(145,152,161,${.04+a*.3})`;
+    return `<td style="background:${bg}" title="Aktual ${lab[i]}, prediksi ${lab[j]}: ${v} dari ${tot}">${v}</td>`}).join('')+'</tr>'});
+  $(id).innerHTML=h+'</tbody></table><p class="ax">baris: aktual · kolom: prediksi</p>'}
+cm('#cm-fus','RGB + Depth','0,7971','0,7791',[[34,13,3],[9,24,1],[2,0,52]]);
+cm('#cm-rgb','RGB saja','0,7609','0,7445',[[33,11,6],[10,23,1],[2,3,49]]);
+
+/* salin */
+$$('.cp[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent='tersalin';setTimeout(()=>b.textContent='salin',1800)})});
+
+/* lightbox */
+const lb=$('#lb'),lbi=lb.querySelector('img');
+document.addEventListener('click',e=>{const im=e.target.closest('figure img');if(im&&!im.closest('a')){lbi.src=im.src;lbi.alt=im.alt;lb.classList.add('on')}else if(e.target.closest('#lb'))lb.classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+</script>
+</body>
+</html>
